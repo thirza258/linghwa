@@ -1,0 +1,25 @@
+{
+  "name": "Mandarin Academy",
+  "short_name": "Mandarin",
+  "description": "A curriculum-first Mandarin learning and examination platform.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4efe5",
+  "theme_color": "#a33a34",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "language"],
+  "shortcuts": [
+    { "name": "Vocabulary review", "url": "/vocabulary", "description": "Open the spaced-repetition queue" },
+    { "name": "Exam lab", "url": "/exams", "description": "Open mock examinations" },
+    { "name": "AI tutor", "url": "/tutor", "description": "Open the Mandarin tutor" }
+  ]
+}

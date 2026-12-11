@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+backend/mandarin.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+.env
+
+backend/test_mandarin.db
+frontend/test-results/
+frontend/playwright-report/
