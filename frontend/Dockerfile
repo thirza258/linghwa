@@ -1,6 +1,8 @@
 FROM node:22-alpine AS build
 
 WORKDIR /app
+ARG SITE_URL=https://linghwa.nevatal.id
+ENV SITE_URL=$SITE_URL
 COPY package*.json ./
 RUN npm ci
 COPY . .

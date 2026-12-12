@@ -23,7 +23,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mandarin}:${POSTGRES_PASSWORD:-change-me-in-production}@db:5432/${POSTGRES_DB:-mandarin}
       SECRET_KEY: ${SECRET_KEY:-replace-this-with-a-long-random-secret}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-10080}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:17431}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://linghwa.nevatal.id,http://localhost:17431,http://127.0.0.1:17431}
       UPLOAD_DIR: /app/uploads
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
@@ -43,6 +43,8 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        SITE_URL: ${SITE_URL:-https://linghwa.nevatal.id}
     restart: unless-stopped
     ports:
       - "${APP_PORT:-17431}:80"

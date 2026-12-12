@@ -1,0 +1,30 @@
+# Mandarin Academy — public discovery policy
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /register
+Disallow: /api/
+Disallow: /uploads/
+Disallow: /dashboard
+Disallow: /paths
+Disallow: /courses
+Disallow: /lessons/
+Disallow: /vocabulary
+Disallow: /dictionary
+Disallow: /grammar
+Disallow: /characters
+Disallow: /pronunciation
+Disallow: /listening
+Disallow: /speaking
+Disallow: /reading
+Disallow: /writing
+Disallow: /translation
+Disallow: /tutor
+Disallow: /exams
+Disallow: /progress
+Disallow: /leaderboard
+Disallow: /settings
+Disallow: /teacher
+Disallow: /admin
+
+Sitemap: https://linghwa.nevatal.id/sitemap.xml

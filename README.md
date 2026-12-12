@@ -2,6 +2,9 @@
 
 A full-stack, curriculum-first Mandarin learning platform built with **Angular 22** and **FastAPI**. It ships a working HSK 1–9 curriculum structure, six-skill practice academies, a full-screen examination simulator, spaced repetition, an AI-tutor integration seam, teacher/admin tools, and a Docker deployment with PostgreSQL and Nginx.
 
+**Public deployment:** https://linghwa.nevatal.id
+**Docker host port:** `17431` (non-standard, configurable via `APP_PORT`)
+
 > This repository is a **production-shaped reference implementation** of the supplied PRD, not a finished commercial LMS. The core learner, practice, assessment, and management loops are functional. Content is deliberately demo-scale. See [docs/PRD_COVERAGE.md](docs/PRD_COVERAGE.md) for an item-by-item implementation status and production gaps.
 
 ## What works
@@ -91,6 +94,8 @@ docker compose ps
 
 Open `http://localhost:17431`. Set `APP_PORT` in `.env` to change the host port.
 
+`SITE_URL` controls the canonical origin baked into `/sitemap.xml`, `/robots.txt`, `/agent.js`, and `/llms.txt` at build time. It defaults to `https://linghwa.nevatal.id`; set it to another public origin if needed.
+
 The stack:
 
 | Service | Responsibility |
@@ -109,6 +114,23 @@ docker compose up -d --build        # rebuild after code changes
 ```
 
 Seed content is only inserted when the course table is empty. To reseed a fresh database, use `docker compose down -v` before starting again. This is a demo seeding mechanism; a production deployment should adopt Alembic migrations and versioned content workflows.
+
+## Discovery and SEO
+
+The frontend ships static discovery assets at the site root:
+
+| File | Purpose |
+|---|---|
+| `/robots.txt` | Crawl policy and sitemap location. Authenticated app routes and API/uploads are excluded. |
+| `/sitemap.xml` | Public landing, login, and registration URLs. |
+| `/llms.txt` | Human/agent-readable site summary and capability index. |
+| `/agent.js` | Lightweight public agent manifest exposed as `window.MandarinAcademyAgent`; not a formal standard. |
+
+`SITE_URL` is applied during the frontend build by `scripts/prepare-seo.mjs`, so production URLs are generated correctly. The Docker build accepts the same value as a build argument:
+
+```bash
+SITE_URL=https://linghwa.nevatal.id docker compose build frontend
+```
 
 ## AI provider
 

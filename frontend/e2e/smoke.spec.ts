@@ -22,7 +22,29 @@ test('public landing page renders', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('h1')).toContainText('From');
   await expect(page.getByText('A curriculum,')).toBeVisible();
+  expect(await page.evaluate(() => (window as any).MandarinAcademyAgent?.name)).toBe('Mandarin Academy');
   await page.screenshot({ path: `${shots}/01-landing.png`, fullPage: true });
+});
+
+test('discovery assets are served', async ({ request }) => {
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  expect(robots.headers()['content-type']).toContain('text/plain');
+  expect(await robots.text()).toContain('Sitemap: https://linghwa.nevatal.id/sitemap.xml');
+
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()['content-type']).toMatch(/xml/);
+  expect(await sitemap.text()).toContain('<loc>https://linghwa.nevatal.id/</loc>');
+
+  const agent = await request.get('/agent.js');
+  expect(agent.status()).toBe(200);
+  expect(agent.headers()['content-type']).toContain('javascript');
+  expect(await agent.text()).toContain('MandarinAcademyAgent');
+
+  const llms = await request.get('/llms.txt');
+  expect(llms.status()).toBe(200);
+  expect(await llms.text()).toContain('Canonical: https://linghwa.nevatal.id/');
 });
 
 test('login and core learner routes render', async ({ page }) => {

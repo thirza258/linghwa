@@ -1,0 +1,33 @@
+# Mandarin Academy
+
+> A curriculum-first Mandarin learning platform for HSK Foundations through HSK 9, with dedicated pronunciation, Hanzi, vocabulary, grammar, listening, speaking, reading, writing, translation, and examination practice.
+
+Canonical: https://linghwa.nevatal.id/
+Sitemap: https://linghwa.nevatal.id/sitemap.xml
+Agent manifest: https://linghwa.nevatal.id/agent.js
+API documentation: https://linghwa.nevatal.id/api/docs
+OpenAPI JSON: https://linghwa.nevatal.id/api/openapi.json
+
+## Public pages
+
+- [Home](https://linghwa.nevatal.id/): product overview, curriculum ladder, academies, exam lab, and AI tutor.
+- [Sign in](https://linghwa.nevatal.id/login): returning learner, teacher, and administrator access.
+- [Create account](https://linghwa.nevatal.id/register): learner registration with target HSK level.
+
+## Capabilities
+
+- HSK Foundations plus HSK 1–9 core tracks and ten practical Mandarin courses.
+- Pinyin initials, finals, tones, tone pairs, minimal pairs, recording, and transcript-based feedback.
+- Character decomposition, radicals, stroke-order animations, and handwriting quizzes.
+- Vocabulary with HSK tags, examples, audio, and an FSRS-inspired review scheduler.
+- Grammar references with structures, usage boundaries, mistakes, and comparisons.
+- Listening drills, shadowing, speaking role-plays, graded reading, and writing rubrics.
+- 25 exam formats across HSK 3.0, HSK 2.0, HSKK, BCT, YCT, TOCFL, and CTCSOL.
+- Teacher studio and administrator content tooling.
+
+## Notes
+
+- Authenticated routes require a learner account and are intentionally excluded from search indexing.
+- Demonstration exam items are not official certification papers.
+- Browser speech synthesis supplies demo audio; production should use licensed native-speaker recordings.
+- AI feedback is supplementary and is not presented as reviewed official curriculum.
