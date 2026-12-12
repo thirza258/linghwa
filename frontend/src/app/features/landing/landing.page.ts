@@ -426,7 +426,6 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         position: absolute; z-index: 4; background: color-mix(in srgb, var(--surface) 96%, transparent);
         backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 14px;
         box-shadow: var(--shadow); padding: 13px 15px;
-        animation: cardFloat 14s cubic-bezier(.37, 0, .63, 1) infinite;
       }
       .streak-card { top: 0; left: -4px; display: flex; align-items: center; gap: 10px; width: 220px; }
       .streak-card strong { display: block; font-size: 11px; }
@@ -447,7 +446,6 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
       }
       .seal-note span { font-size: 31px; border: 1.5px solid currentColor; padding: 5px 8px; border-radius: 7px; }
       .seal-note small { font-size: 6px; letter-spacing: .15em; font-weight: 800; }
-      @keyframes cardFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -4px, 0); } }
 
       .stat-band {
         max-width: 1280px; margin: 0 auto; padding: 30px 40px;
@@ -636,7 +634,6 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         .streak-card { position: static; order: 1; width: min(310px, 100%); }
         .lesson-card { position: static; order: 3; width: min(310px, 100%); }
         .ai-card { position: static; order: 4; width: min(310px, 100%); }
-        .float-card { animation-duration: 16s; }
         .stat-band { grid-template-columns: repeat(2, 1fr); gap: 22px 0; padding: 26px 16px; }
         .stat-band div:nth-child(2n) { border-right: 0; }
         .stat-band div:last-child { grid-column: span 2; border-top: 1px solid var(--line); padding-top: 20px; }
