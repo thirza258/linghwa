@@ -1,7 +1,8 @@
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { ContentBlock, Exercise, Lesson } from '../../core/models';
 import { SpeechService } from '../../core/speech.service';
 import { ToastService } from '../../core/toast.service';
@@ -37,6 +38,7 @@ import { ExercisePlayerComponent } from './exercise-player.component';
             <span class="chip plain">{{ l.duration_minutes }} min</span>
             <span class="chip gold">+{{ l.xp_reward }} XP</span>
             @if (l.status === 'completed') { <span class="chip green">Completed</span> }
+            @if (!auth.isAuthenticated()) { <span class="chip gold">Guest mode</span> }
           </div>
           <h1>{{ l.title }}</h1>
           <p class="lesson-zh hanzi">{{ l.title_zh }} <span>·</span> <span class="en">{{ l.summary }}</span></p>
@@ -189,9 +191,16 @@ import { ExercisePlayerComponent } from './exercise-player.component';
                     <div><strong>{{ totalXp() }}</strong><span>practice XP</span></div>
                   </div>
                 }
-                <button class="btn btn-primary btn-lg" type="button" (click)="completeLesson()" [disabled]="completing()">
-                  @if (completing()) { <span class="spinner"></span> Saving progress… } @else { Complete lesson & claim {{ l.xp_reward }} XP <app-icon name="arrow-right" [size]="15" /> }
-                </button>
+                @if (auth.isAuthenticated()) {
+                  <button class="btn btn-primary btn-lg" type="button" (click)="completeLesson()" [disabled]="completing()">
+                    @if (completing()) { <span class="spinner"></span> Saving progress… } @else { Complete lesson & claim {{ l.xp_reward }} XP <app-icon name="arrow-right" [size]="15" /> }
+                  </button>
+                } @else {
+                  <a class="btn btn-primary btn-lg" routerLink="/login" [queryParams]="{ returnUrl: '/lessons/' + l.id }">
+                    Sign in to save this lesson <app-icon name="arrow-right" [size]="15" />
+                  </a>
+                  <span class="guest-save-note">You can keep practising as a guest. Sign in only when you want the progress saved.</span>
+                }
                 <a class="btn btn-ghost btn-sm" routerLink="/courses">Leave for now</a>
               </div>
             } @else {
@@ -322,6 +331,7 @@ import { ExercisePlayerComponent } from './exercise-player.component';
       .summary-stats strong { display: block; font-family: var(--font-display); font-size: 23px; font-weight: 500; }
       .summary-stats span { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-muted); margin-top: 2px; }
       .summary-card .btn-ghost { margin-top: 9px; }
+      .guest-save-note { font-size: 8px; color: var(--ink-muted); max-width: 390px; line-height: 1.5; }
       .completion-card { background: #28231d; color: #f3e8d8; border: 0; }
       .completion-seal { width: 52px; height: 52px; border: 1px solid rgba(255,255,255,.2); color: #e6b98a; display: grid; place-items: center; border-radius: 10px; font-size: 28px; margin-bottom: 17px; }
       .completion-card h2 { color: #fff6e8; font-size: 30px; font-weight: 500; margin: 5px 0 8px; }
@@ -365,8 +375,10 @@ import { ExercisePlayerComponent } from './exercise-player.component';
 export class LessonPage implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly speech = inject(SpeechService);
   private readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
 
   readonly lesson = signal<Lesson | null>(null);
   readonly loading = signal(true);
@@ -405,7 +417,7 @@ export class LessonPage implements OnInit, OnDestroy {
     try {
       const lesson = await firstValueFrom(this.api.get<Lesson>(`/lessons/${id}`));
       this.lesson.set(lesson);
-      if (lesson.status === 'not_started') {
+      if (lesson.status === 'not_started' && this.auth.isAuthenticated()) {
         this.saveProgress(10);
       }
     } catch (error) {
@@ -417,7 +429,7 @@ export class LessonPage implements OnInit, OnDestroy {
 
   private saveProgress(percent: number): void {
     const lesson = this.lesson();
-    if (!lesson) return;
+    if (!lesson || !this.auth.isAuthenticated()) return;
     this.api.put(`/lessons/${lesson.id}/progress`, {
       progress_percent: percent,
       time_spent_seconds: Math.max(1, Math.round((Date.now() - this.startedAt) / 1000)),
@@ -450,6 +462,11 @@ export class LessonPage implements OnInit, OnDestroy {
   async completeLesson(): Promise<void> {
     const lesson = this.lesson();
     if (!lesson) return;
+    if (!this.auth.isAuthenticated()) {
+      this.toast.show('Sign in to save your lesson progress.', 'info');
+      await this.router.navigate(['/login'], { queryParams: { returnUrl: `/lessons/${lesson.id}` } });
+      return;
+    }
     this.completing.set(true);
     try {
       const result = await firstValueFrom(

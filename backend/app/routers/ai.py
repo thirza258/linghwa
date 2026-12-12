@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..deps import get_current_user
+from ..deps import get_current_user, get_optional_user
 from ..models import AIConversation, ExamAttempt, LearningProgress, User, VocabularyReview
 from ..schemas import ChatIn, ChatOut
 from ..services import ai_chat
@@ -110,9 +110,37 @@ def delete_conversation(
 @router.post("/chat", response_model=ChatOut)
 async def chat(
     payload: ChatIn,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
+    if user is None:
+        history = [
+            {"role": item.get("role", "user"), "content": str(item.get("content", ""))}
+            for item in payload.history[-12:]
+            if item.get("role") in {"user", "assistant"} and str(item.get("content", "")).strip()
+        ]
+        history.append({"role": "user", "content": payload.message})
+        context = (
+            f"Guest learner; current level HSK {payload.level}; no saved learning history. "
+            f"Mode: {payload.mode}. Keep the response useful without assuming prior progress."
+        )
+        reply, feedback, provider = await ai_chat(history, payload.level, payload.mode, context)
+        history.append(
+            {
+                "role": "assistant",
+                "content": reply,
+                "feedback": feedback,
+                "provider": provider,
+                "at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        return {
+            "conversation_id": 0,
+            "reply": reply,
+            "feedback": feedback,
+            "messages": history,
+            "provider": provider,
+        }
     if payload.conversation_id:
         conversation = db.get(AIConversation, payload.conversation_id)
         if not conversation:

@@ -334,6 +334,7 @@ class ChatIn(BaseModel):
     conversation_id: int | None = None
     level: int = Field(default=1, ge=0, le=9)
     mode: str = "conversation"
+    history: list[dict[str, str]] = Field(default_factory=list, max_length=20)
 
 
 class ChatMessage(BaseModel):

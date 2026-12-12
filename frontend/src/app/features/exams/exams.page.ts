@@ -218,14 +218,16 @@ export class ExamsPage implements OnInit {
   async load(): Promise<void> {
     this.loading.set(true);
     try {
-      const [exams, attempts, analytics] = await Promise.all([
-        firstValueFrom(this.api.get<ExamSummary[]>('/exams')),
-        firstValueFrom(this.api.get<any[]>('/attempts', { limit: 5 })),
-        firstValueFrom(this.api.get<any>('/exam-analytics')),
-      ]);
+      const exams = await firstValueFrom(this.api.get<ExamSummary[]>('/exams'));
       this.exams.set(exams);
-      this.attempts.set(attempts);
-      this.analytics.set(analytics);
+      if (this.auth.isAuthenticated()) {
+        const [attempts, analytics] = await Promise.all([
+          firstValueFrom(this.api.get<any[]>('/attempts', { limit: 5 })),
+          firstValueFrom(this.api.get<any>('/exam-analytics')),
+        ]);
+        this.attempts.set(attempts);
+        this.analytics.set(analytics);
+      }
     } catch (error) {
       this.toast.error(errorMessage(error));
     } finally {

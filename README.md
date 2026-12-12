@@ -18,6 +18,22 @@ A full-stack, curriculum-first Mandarin learning platform built with **Angular 2
 - **Roles:** JWT auth for students, teachers, and admins. Teacher studio for cohort tracking and writing review. Admin console for users, courses, modules, lessons, vocabulary, grammar, exam banks/questions, and announcements.
 - **Deployment:** Multi-stage Angular/Nginx image, non-root FastAPI image, PostgreSQL 16, persistent volumes, health checks, and Compose orchestration.
 
+## Guest access
+
+The public learning experience does not require an account. Guests can browse the curriculum, open lessons, complete exercises, run vocabulary review sessions, take a full mock exam with instant grading, use the dictionary and reference academies, and chat with the AI tutor.
+
+An account is required only for persistence:
+
+- lesson and course progress
+- XP, streaks, achievements, and leaderboards tied to a learner
+- saved vocabulary review scheduling
+- exam attempt history and analytics
+- writing submissions and teacher review
+- speaking recordings
+- AI conversation history
+
+The UI shows a guest state and sign-in prompts at the point where saving is needed.
+
 ## Demo accounts
 
 | Role | Email | Password |

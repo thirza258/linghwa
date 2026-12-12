@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { Course, LessonSummary } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
@@ -52,17 +53,23 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         <div class="hero-progress">
           <app-progress-ring [percent]="c.progress_percent" [size]="102" [stroke]="7" color="#f1c99e" style="--ring-label:#fff6e8;--ring-label-muted:rgba(255,246,232,.58)" />
           <div class="hero-cta">
-            @if (c.enrolled) {
+            @if (!auth.isAuthenticated()) {
+              <a class="btn btn-cream" [routerLink]="['/lessons', nextLesson()?.id]">
+                Start learning <app-icon name="arrow-right" [size]="14" />
+              </a>
+              <span>Guest mode · sign in to save progress</span>
+            } @else if (c.enrolled) {
               <a class="btn btn-cream" [routerLink]="['/lessons', nextLesson()?.id]">
                 {{ c.progress_percent > 0 ? 'Continue course' : 'Start course' }} <app-icon name="arrow-right" [size]="14" />
               </a>
+              <span>{{ c.progress_percent }}% complete</span>
             } @else {
               <button class="btn btn-cream" type="button" (click)="enroll()" [disabled]="enrolling()">
                 @if (enrolling()) { <span class="spinner"></span> } @else { <app-icon name="plus" [size]="14" /> }
                 Enroll in course
               </button>
+              <span>{{ c.progress_percent }}% complete</span>
             }
-            <span>{{ c.progress_percent }}% complete</span>
           </div>
         </div>
       </header>
@@ -222,6 +229,7 @@ export class CourseDetailPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
 
   readonly course = signal<Course | null>(null);
   readonly loading = signal(true);

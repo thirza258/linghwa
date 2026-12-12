@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { ReviewItem, Vocabulary } from '../../core/models';
 import { SpeechService } from '../../core/speech.service';
 import { ToastService } from '../../core/toast.service';
@@ -23,7 +24,7 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
     >
       <a class="btn btn-ghost" routerLink="/dictionary"><app-icon name="search" [size]="14" /> Dictionary</a>
       <button class="btn btn-primary" type="button" (click)="openReview()">
-        <app-icon name="repeat" [size]="14" /> Review due cards
+        <app-icon name="repeat" [size]="14" /> {{ auth.isAuthenticated() ? 'Review due cards' : 'Start a guest review' }}
       </button>
     </app-page-header>
 
@@ -33,15 +34,22 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
         <span class="banner-icon"><app-icon name="repeat" [size]="23" /></span>
         <div>
           <p class="eyebrow" style="color:#e1b28b">Spaced repetition</p>
-          <h2>{{ stats()?.due ?? 0 }} card{{ (stats()?.due ?? 0) === 1 ? '' : 's' }} ready for retrieval.</h2>
-          <p>Reviewing at the edge of forgetting is what makes vocabulary stick. Ratings adjust stability and the next due date.</p>
+          @if (auth.isAuthenticated()) {
+            <h2>{{ stats()?.due ?? 0 }} card{{ (stats()?.due ?? 0) === 1 ? '' : 's' }} ready for retrieval.</h2>
+            <p>Reviewing at the edge of forgetting is what makes vocabulary stick. Ratings adjust stability and the next due date.</p>
+          } @else {
+            <h2>Try a guest review session.</h2>
+            <p>Rate words without an account to practise retrieval. Sign in when you want the schedule saved and adapted between sessions.</p>
+          }
         </div>
       </div>
-      <div class="banner-stats">
-        <div><strong>{{ stats()?.tracked ?? 0 }}</strong><span>tracked</span></div>
-        <div><strong>{{ stats()?.mastered ?? 0 }}</strong><span>mastered</span></div>
-        <div><strong>{{ stats()?.reviewed_today ?? 0 }}</strong><span>today</span></div>
-      </div>
+      @if (auth.isAuthenticated()) {
+        <div class="banner-stats">
+          <div><strong>{{ stats()?.tracked ?? 0 }}</strong><span>tracked</span></div>
+          <div><strong>{{ stats()?.mastered ?? 0 }}</strong><span>mastered</span></div>
+          <div><strong>{{ stats()?.reviewed_today ?? 0 }}</strong><span>today</span></div>
+        </div>
+      }
       <button class="btn btn-cream" type="button" (click)="openReview()">Start session <app-icon name="arrow-right" [size]="14" /></button>
     </section>
 
@@ -115,6 +123,12 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
     }
 
     <app-modal [open]="reviewOpen()" title="Review session" subtitle="Rate honestly. The scheduler adapts to difficulty, not to optimism." [wide]="true" (close)="closeReview()">
+      @if (!auth.isAuthenticated()) {
+        <div class="guest-review-banner">
+          <app-icon name="compass" [size]="15" />
+          <div><strong>Guest review session</strong><span>Your ratings work for this session but are not saved. <a routerLink="/login">Sign in to keep the schedule.</a></span></div>
+        </div>
+      }
       @if (reviewLoading()) {
         <div class="review-loading"><span class="spinner"></span><p>Preparing your queue…</p></div>
       } @else if (sessionComplete()) {
@@ -125,7 +139,11 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
           <div class="done-stats">
             <div><strong>{{ confidentCount() }}</strong><span>confident</span></div>
             <div><strong>{{ reworkCount() }}</strong><span>need rework</span></div>
-            <div><strong>+{{ sessionXp() }}</strong><span>XP</span></div>
+            @if (auth.isAuthenticated()) {
+              <div><strong>+{{ sessionXp() }}</strong><span>XP</span></div>
+            } @else {
+              <div><strong>Guest</strong><span>not saved</span></div>
+            }
           </div>
           <div class="row" style="justify-content:center; gap:8px">
             <button class="btn btn-ghost btn-sm" type="button" (click)="startNewSession()">New session</button>
@@ -221,6 +239,10 @@ import { PageHeaderComponent } from '../../shared/page-header.component';
       .add-review:hover { color: var(--red); }
       .pagination { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; font-size: 9px; color: var(--ink-muted); }
       .review-loading { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 60px; font-size: 11px; color: var(--ink-muted); }
+      .guest-review-banner { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--gold-soft); color: var(--gold); margin-bottom: 14px; }
+      .guest-review-banner strong { display: block; font-size: 9px; color: var(--ink); }
+      .guest-review-banner span { display: block; font-size: 8px; color: var(--ink-muted); margin-top: 2px; line-height: 1.45; }
+      .guest-review-banner a { color: var(--red); font-weight: 700; }
       .session-top { display: flex; align-items: center; gap: 12px; margin-bottom: 17px; }
       .session-progress { flex: 1; height: 4px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
       .session-progress span { display: block; height: 100%; background: var(--red); border-radius: inherit; transition: width .3s; }
@@ -273,6 +295,7 @@ export class VocabularyPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly speech = inject(SpeechService);
   private readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
   private searchTimer?: ReturnType<typeof setTimeout>;
 
   readonly words = signal<Vocabulary[]>([]);

@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from ..database import get_db
-from ..deps import get_current_user
+from ..deps import get_current_user, get_optional_user
 from ..models import (
     Achievement,
     Announcement,
@@ -17,6 +17,7 @@ from ..models import (
     LearningProgress,
     Lesson,
     Module,
+    ProficiencyLevel,
     StudyEvent,
     User,
     UserAchievement,
@@ -280,7 +281,7 @@ def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_
 @router.get("/leaderboard")
 def leaderboard(
     limit: int = Query(default=20, ge=1, le=100),
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     users = list(
@@ -302,10 +303,10 @@ def leaderboard(
                 "streak": row.streak_count,
                 "level": _level_name(row.profile.current_level if row.profile else 0),
                 "avatar_color": row.avatar_color,
-                "is_me": row.id == user.id,
+                "is_me": user is not None and row.id == user.id,
             }
         )
-    if not any(row["is_me"] for row in rows):
+    if user is not None and not any(row["is_me"] for row in rows):
         rank = (
             db.scalar(
                 select(func.count(User.id)).where(
@@ -426,7 +427,7 @@ def announcements(db: Session = Depends(get_db)):
 @router.post("/learning-path/generate")
 def generate_learning_path(
     payload: dict,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     """Build a deterministic, transparent study plan from the current curriculum.
@@ -434,7 +435,7 @@ def generate_learning_path(
     This is the non-AI baseline used by the UI; an LLM may later refine wording,
     but scheduling remains inspectable and grounded in real lesson counts.
     """
-    profile = user.profile
+    profile = user.profile if user is not None else None
     current_level = max(0, min(9, int(payload.get("current_level", profile.current_level if profile else 0))))
     target_level = max(current_level, min(9, int(payload.get("target_level", profile.target_level if profile else 3))))
     minutes_per_day = max(10, min(240, int(payload.get("minutes_per_day", 25))))

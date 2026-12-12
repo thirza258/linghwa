@@ -13,6 +13,72 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
   standalone: true,
   imports: [RouterLink, IconComponent, ProgressRingComponent],
   template: `
+    @if (!auth.isAuthenticated()) {
+      <div class="dashboard guest-dashboard">
+        <header class="dash-head">
+          <div>
+            <p class="eyebrow">Guest preview</p>
+            <h1>Explore first. <span class="serif red">Save when ready.</span></h1>
+            <p class="sub">Every academy, lesson, exercise, mock exam, and tutor conversation is open without an account. Sign in only when you want to keep progress.</p>
+          </div>
+          <div class="head-meta">
+            <a class="btn btn-ghost" routerLink="/login">Sign in</a>
+            <a class="btn btn-primary" routerLink="/register">Create an account <app-icon name="arrow-right" [size]="14" /></a>
+          </div>
+        </header>
+
+        <section class="guest-banner">
+          <div>
+            <p class="eyebrow" style="color:#e5bd94">No sign-up wall</p>
+            <h2>Learn now. Save later.</h2>
+            <p>Try lessons and exercises, review vocabulary, take a full mock exam, or ask the AI tutor a question. Your work becomes persistent once you create an account.</p>
+            <div class="row wrap">
+              <a class="btn btn-cream" routerLink="/paths">Explore learning paths <app-icon name="arrow-right" [size]="14" /></a>
+              <a class="btn btn-ghost-on-dark" routerLink="/exams">Take a guest mock</a>
+            </div>
+          </div>
+          <div class="guest-banner-mark hanzi">学</div>
+        </section>
+
+        <section class="guest-grid">
+          <a class="guest-card" routerLink="/courses">
+            <span class="guest-icon red"><app-icon name="book-open" [size]="21" /></span>
+            <div><p class="eyebrow">Curriculum</p><h3>Browse all courses</h3><p>Foundations through HSK 9, plus practical tracks for travel, business, media, and culture.</p></div>
+            <span class="guest-link">Open courses <app-icon name="arrow-right" [size]="12" /></span>
+          </a>
+          <a class="guest-card" routerLink="/vocabulary">
+            <span class="guest-icon gold"><app-icon name="repeat" [size]="21" /></span>
+            <div><p class="eyebrow">Practice</p><h3>Review vocabulary</h3><p>Run a guest review session with Hanzi, Pinyin, meanings, and example sentences.</p></div>
+            <span class="guest-link">Start reviewing <app-icon name="arrow-right" [size]="12" /></span>
+          </a>
+          <a class="guest-card" routerLink="/exams">
+            <span class="guest-icon green"><app-icon name="clipboard" [size]="21" /></span>
+            <div><p class="eyebrow">Exam lab</p><h3>Try a full mock</h3><p>Take a timed paper with instant grading and explanations. Sign in to save the result.</p></div>
+            <span class="guest-link">Open exam lab <app-icon name="arrow-right" [size]="12" /></span>
+          </a>
+          <a class="guest-card" routerLink="/tutor">
+            <span class="guest-icon blue"><app-icon name="sparkles" [size]="21" /></span>
+            <div><p class="eyebrow">AI tutor</p><h3>Ask a question</h3><p>Practise Chinese, get grammar explanations, or try a role-play without saving a history.</p></div>
+            <span class="guest-link">Meet the tutor <app-icon name="arrow-right" [size]="12" /></span>
+          </a>
+          <a class="guest-card" routerLink="/dictionary">
+            <span class="guest-icon red"><app-icon name="search" [size]="21" /></span>
+            <div><p class="eyebrow">Reference</p><h3>Search the dictionary</h3><p>Hanzi, Pinyin, English, and Indonesian lookup with examples and HSK context.</p></div>
+            <span class="guest-link">Open dictionary <app-icon name="arrow-right" [size]="12" /></span>
+          </a>
+          <a class="guest-card" routerLink="/characters">
+            <span class="guest-icon green"><app-icon name="languages" [size]="21" /></span>
+            <div><p class="eyebrow">Writing</p><h3>Practise characters</h3><p>Watch stroke order, break down radicals, and try the handwriting quiz.</p></div>
+            <span class="guest-link">Open characters <app-icon name="arrow-right" [size]="12" /></span>
+          </a>
+        </section>
+
+        <div class="guest-note">
+          <app-icon name="shield" [size]="16" />
+          <p><strong>Only saving needs an account.</strong> Progress, review schedules, exam attempts, writings, recordings, and AI conversation history are stored when you sign in.</p>
+        </div>
+      </div>
+    } @else {
     <div class="dashboard">
       <header class="dash-head">
         <div>
@@ -209,10 +275,31 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         </div>
       }
     </div>
+    }
   `,
   styles: [
     `
       .dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 30px; flex-wrap: wrap; }
+      .guest-banner { display: flex; justify-content: space-between; gap: 25px; background: #24201b; color: #f3e8d8; border-radius: 16px; padding: 28px; margin-bottom: 17px; position: relative; overflow: hidden; }
+      .guest-banner h2 { color: #fff6e9; font-size: clamp(28px, 3.5vw, 40px); font-weight: 500; letter-spacing: -.04em; margin: 4px 0 8px; }
+      .guest-banner p:last-child { font-size: 10px; line-height: 1.65; color: #a99b89; max-width: 620px; margin: 0 0 16px; }
+      .guest-banner .btn-cream { background: #f5ecdf; color: #712723; }
+      .btn-ghost-on-dark { border-color: rgba(255,255,255,.18); color: #e3d5c3; background: transparent; }
+      .guest-banner-mark { position: absolute; right: 25px; bottom: -36px; font-size: 160px; color: #fff; opacity: .04; }
+      .guest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+      .guest-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 13px; min-height: 210px; }
+      .guest-card:hover { border-color: var(--red); transform: translateY(-2px); box-shadow: var(--shadow); }
+      .guest-icon { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; }
+      .guest-icon.red { background: var(--red-soft); color: var(--red); }
+      .guest-icon.gold { background: var(--gold-soft); color: var(--gold); }
+      .guest-icon.green { background: var(--green-soft); color: var(--green); }
+      .guest-icon.blue { background: var(--blue-soft); color: var(--blue); }
+      .guest-card h3 { font-size: 20px; font-weight: 500; margin: 3px 0 5px; }
+      .guest-card p:last-child { font-size: 9px; line-height: 1.55; color: var(--ink-muted); margin: 0; }
+      .guest-link { display: flex; align-items: center; gap: 3px; margin-top: auto; color: var(--red); font-size: 8px; font-weight: 800; }
+      .guest-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 14px 16px; border-radius: 9px; background: var(--surface-2); color: var(--green); }
+      .guest-note p { margin: 0; font-size: 9px; line-height: 1.6; color: var(--ink-muted); }
+      .guest-note strong { color: var(--ink); }
       .dash-head h1 { font-size: clamp(34px, 4.6vw, 52px); letter-spacing: -.045em; margin: 5px 0 8px; font-weight: 500; }
       .dash-head h1 .serif { font-style: italic; }
       .dash-head .sub { margin: 0; color: var(--ink-muted); font-size: 13px; }
@@ -320,11 +407,14 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         .achievements-card { grid-column: span 2; }
       }
       @media (max-width: 900px) {
+        .guest-grid { grid-template-columns: 1fr 1fr; }
         .dash-grid { grid-template-columns: 1fr; }
         .continue-card, .stats-row, .weekly-card, .achievements-card { grid-column: span 1; }
         .stats-row { grid-template-columns: 1fr 1fr; }
       }
       @media (max-width: 620px) {
+        .guest-grid { grid-template-columns: 1fr; }
+        .guest-banner { flex-direction: column; padding: 21px; }
         .dash-head { align-items: flex-start; }
         .head-meta { width: 100%; justify-content: space-between; }
         .continue-card { min-height: 290px; padding: 23px; }
@@ -360,6 +450,10 @@ export class DashboardPage implements OnInit {
   );
 
   ngOnInit(): void {
+    if (!this.auth.isAuthenticated()) {
+      this.loading.set(false);
+      return;
+    }
     void this.load();
   }
 

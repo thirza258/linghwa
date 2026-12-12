@@ -35,3 +35,21 @@ def require_roles(*roles: str):
 
 require_admin = require_roles("admin")
 require_staff = require_roles("admin", "teacher")
+
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Resolve a user when a valid token is present; otherwise allow guest access."""
+    if credentials is None:
+        return None
+    subject = decode_access_token(credentials.credentials)
+    if subject is None:
+        return None
+    try:
+        user = db.get(User, int(subject))
+    except (TypeError, ValueError):
+        return None
+    if user is None or not user.is_active:
+        return None
+    return user

@@ -8,7 +8,7 @@ from sqlalchemy import cast, or_, select, String
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..deps import get_current_user
+from ..deps import get_optional_user
 from ..models import (
     ChineseCharacter,
     GrammarPoint,
@@ -56,7 +56,7 @@ def list_vocabulary(
     search: str | None = None,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=30, ge=1, le=100),
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     query = select(Vocabulary)
@@ -79,14 +79,19 @@ def list_vocabulary(
     start = (page - 1) * page_size
     items = all_items[start : start + page_size]
     ids = [item.id for item in items]
-    reviews = {
-        row.vocabulary_id: row
-        for row in db.scalars(
-            select(VocabularyReview).where(
-                VocabularyReview.user_id == user.id, VocabularyReview.vocabulary_id.in_(ids)
+    reviews = (
+        {
+            row.vocabulary_id: row
+            for row in db.scalars(
+                select(VocabularyReview).where(
+                    VocabularyReview.user_id == user.id,
+                    VocabularyReview.vocabulary_id.in_(ids),
+                )
             )
-        )
-    }
+        }
+        if user is not None
+        else {}
+    )
     return {
         "items": [_vocab_payload(item, reviews.get(item.id)) for item in items],
         "total": total,
@@ -107,17 +112,21 @@ def vocabulary_categories(db: Session = Depends(get_db)):
 @router.get("/vocabulary/{vocabulary_id}", response_model=VocabularyOut)
 def get_vocabulary(
     vocabulary_id: int,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     vocab = db.get(Vocabulary, vocabulary_id)
     if not vocab:
         raise HTTPException(status_code=404, detail="Vocabulary entry not found")
-    review = db.scalar(
-        select(VocabularyReview).where(
-            VocabularyReview.user_id == user.id,
-            VocabularyReview.vocabulary_id == vocabulary_id,
+    review = (
+        db.scalar(
+            select(VocabularyReview).where(
+                VocabularyReview.user_id == user.id,
+                VocabularyReview.vocabulary_id == vocabulary_id,
+            )
         )
+        if user is not None
+        else None
     )
     payload = _vocab_payload(vocab, review)
     return payload
@@ -126,7 +135,7 @@ def get_vocabulary(
 @router.get("/dictionary")
 def dictionary(
     q: str = Query(min_length=1, max_length=80),
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     needle = q.strip()
@@ -172,15 +181,19 @@ def dictionary(
             .limit(8)
         )
     )
-    review_ids = {
-        row.vocabulary_id: row
-        for row in db.scalars(
-            select(VocabularyReview).where(
-                VocabularyReview.user_id == user.id,
-                VocabularyReview.vocabulary_id.in_([v.id for v in vocab_matches]),
+    review_ids = (
+        {
+            row.vocabulary_id: row
+            for row in db.scalars(
+                select(VocabularyReview).where(
+                    VocabularyReview.user_id == user.id,
+                    VocabularyReview.vocabulary_id.in_([v.id for v in vocab_matches]),
+                )
             )
-        )
-    }
+        }
+        if user is not None
+        else {}
+    )
     return {
         "query": needle,
         "vocabulary": [_vocab_payload(v, review_ids.get(v.id)) for v in vocab_matches],

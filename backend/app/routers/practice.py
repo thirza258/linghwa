@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..deps import get_current_user, require_staff
+from ..deps import get_current_user, get_optional_user, require_staff
 from ..models import (
     Course,
     Exercise,
@@ -68,7 +68,7 @@ def get_exercise(exercise_id: int, db: Session = Depends(get_db)):
 def submit_exercise(
     exercise_id: int,
     payload: ExerciseSubmitIn,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     exercise = db.get(Exercise, exercise_id)
@@ -78,7 +78,7 @@ def submit_exercise(
         exercise.exercise_type, exercise.payload or {}, exercise.answer or {}, payload.response
     )
     xp = 0
-    if correct:
+    if correct and user is not None:
         xp = exercise.xp_reward
         record_study(
             db,
@@ -102,10 +102,45 @@ def submit_exercise(
 @router.get("/reviews/queue")
 def review_queue(
     limit: int = Query(default=20, ge=1, le=60),
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     now = datetime.now(timezone.utc)
+    if user is None:
+        words = list(
+            db.scalars(
+                select(Vocabulary)
+                .order_by(Vocabulary.hsk_level, Vocabulary.frequency_rank)
+                .limit(limit)
+            )
+        )
+        items = [
+            {
+                "review_id": None,
+                "vocabulary": {
+                    "id": word.id,
+                    "simplified": word.simplified,
+                    "traditional": word.traditional,
+                    "pinyin": word.pinyin,
+                    "meanings": word.meanings,
+                    "examples": word.examples,
+                    "hsk_level": word.hsk_level,
+                    "category": word.category,
+                },
+                "state": "new",
+                "stability": 0,
+                "due_at": now,
+                "is_new": True,
+            }
+            for word in words
+        ]
+        return {
+            "items": items,
+            "due_count": 0,
+            "reviewed_today": 0,
+            "new_available": len(items),
+            "guest": True,
+        }
     due = list(
         db.scalars(
             select(VocabularyReview)
@@ -192,12 +227,22 @@ def review_queue(
 @router.post("/reviews")
 def submit_review(
     payload: ReviewSubmitIn,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     word = db.get(Vocabulary, payload.vocabulary_id)
     if not word:
         raise HTTPException(status_code=404, detail="Vocabulary entry not found")
+    if user is None:
+        interval_days = {1: 0.01, 2: 1, 3: 3, 4: 7}[payload.rating]
+        return {
+            "next_due_at": datetime.now(timezone.utc) + timedelta(days=interval_days),
+            "stability": {1: 0.4, 2: 1.1, 3: 2.8, 4: 6.5}[payload.rating],
+            "state": "guest",
+            "xp_earned": 0,
+            "achievements": [],
+            "guest": True,
+        }
     review = db.scalar(
         select(VocabularyReview).where(
             VocabularyReview.user_id == user.id,
@@ -235,8 +280,10 @@ def submit_review(
 
 
 @router.get("/reviews/stats")
-def review_stats(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def review_stats(user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
     now = datetime.now(timezone.utc)
+    if user is None:
+        return {"tracked": 0, "due": 0, "mastered": 0, "reviewed_today": 0, "retention_estimate": 0, "guest": True}
     total = db.scalar(select(func.count(VocabularyReview.id)).where(VocabularyReview.user_id == user.id)) or 0
     due = db.scalar(
         select(func.count(VocabularyReview.id)).where(
@@ -371,13 +418,27 @@ def list_speaking_submissions(
 @router.post("/writing/submissions")
 async def create_writing_submission(
     payload: WritingFeedbackIn,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     chars = len(re.findall(r"[一-鿿]", payload.content))
     if chars < 5:
         raise HTTPException(status_code=422, detail="Write at least five Chinese characters before requesting feedback.")
     score, feedback, provider = await evaluate_writing(payload.prompt, payload.content, payload.level)
+    if user is None:
+        return {
+            "id": 0,
+            "prompt": payload.prompt,
+            "content": payload.content,
+            "word_count": chars,
+            "status": "guest",
+            "score": score,
+            "feedback": feedback,
+            "provider": provider,
+            "character_count": chars,
+            "created_at": datetime.now(timezone.utc),
+            "guest": True,
+        }
     submission = WritingSubmission(
         user_id=user.id,
         prompt=payload.prompt,
@@ -403,6 +464,7 @@ async def create_writing_submission(
         "provider": provider,
         "character_count": chars,
         "created_at": submission.created_at,
+        "guest": False,
     }
 
 

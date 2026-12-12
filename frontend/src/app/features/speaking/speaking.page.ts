@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { AiFeedback } from '../../core/models';
 import { MarkdownPipe } from '../../core/pipes';
 import { RecordingHandle, SpeechService } from '../../core/speech.service';
@@ -268,6 +269,7 @@ export class SpeakingPage implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly speech = inject(SpeechService);
   private readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
   private readonly sanitizer = inject(DomSanitizer);
 
   readonly scenarios = signal<Scenario[]>([]);
@@ -369,7 +371,7 @@ export class SpeakingPage implements OnInit, OnDestroy {
         ...turns,
         { role: 'assistant', content: response.reply, feedback: response.feedback },
       ]);
-      if (this.recordingBlob) {
+      if (this.recordingBlob && this.auth.isAuthenticated()) {
         this.saveRecording(message, response.feedback);
       }
     } catch (error) {
@@ -382,6 +384,10 @@ export class SpeakingPage implements OnInit, OnDestroy {
   }
 
   private async saveRecording(message: string, feedback: AiFeedback): Promise<void> {
+    if (!this.auth.isAuthenticated()) {
+      this.recordingBlob = null;
+      return;
+    }
     const scenario = this.selected();
     const blob = this.recordingBlob;
     if (!scenario || !blob) return;

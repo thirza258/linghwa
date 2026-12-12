@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from ..database import get_db
-from ..deps import get_current_user
+from ..deps import get_current_user, get_optional_user
 from ..models import (
     Course,
     Enrollment,
@@ -32,7 +32,7 @@ from .utils import course_lesson_ids, course_progress, enrolled, lesson_state
 router = APIRouter(tags=["curriculum"])
 
 
-def _summary(course: Course, db: Session, user_id: int) -> dict:
+def _summary(course: Course, db: Session, user_id: int | None) -> dict:
     return {
         "id": course.id,
         "slug": course.slug,
@@ -52,7 +52,7 @@ def _summary(course: Course, db: Session, user_id: int) -> dict:
 
 
 @router.get("/levels")
-def list_levels(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_levels(user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
     levels = list(db.scalars(select(ProficiencyLevel).order_by(ProficiencyLevel.level_number)))
     result = []
     for level in levels:
@@ -62,7 +62,7 @@ def list_levels(user: User = Depends(get_current_user), db: Session = Depends(ge
         for course in courses:
             ids = course_lesson_ids(db, course.id)
             total += len(ids)
-            if ids:
+            if ids and user is not None:
                 completed += db.scalar(
                     select(func.count(LearningProgress.id)).where(
                         LearningProgress.user_id == user.id,
@@ -87,7 +87,7 @@ def list_courses(
     course_type: str | None = None,
     level: int | None = None,
     search: str | None = None,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     query = (
@@ -104,11 +104,11 @@ def list_courses(
         needle = f"%{search.strip()}%"
         query = query.where(Course.title.ilike(needle) | Course.subtitle.ilike(needle))
     courses = list(db.scalars(query))
-    return [_summary(course, db, user.id) for course in courses]
+    return [_summary(course, db, user.id if user else None) for course in courses]
 
 
 @router.get("/courses/{slug}", response_model=CourseDetail)
-def get_course(slug: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_course(slug: str, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
     course = db.scalar(
         select(Course)
         .where(Course.slug == slug)
@@ -125,7 +125,7 @@ def get_course(slug: str, user: User = Depends(get_current_user), db: Session = 
         for lesson in module.lessons:
             if not lesson.is_published:
                 continue
-            status, percent = lesson_state(db, user.id, lesson.id)
+            status, percent = lesson_state(db, user.id if user else None, lesson.id)
             lessons.append(
                 {
                     "id": lesson.id,
@@ -152,7 +152,7 @@ def get_course(slug: str, user: User = Depends(get_current_user), db: Session = 
                 "lessons": lessons,
             }
         )
-    summary = _summary(course, db, user.id)
+    summary = _summary(course, db, user.id if user else None)
     return {**summary, "modules": modules}
 
 
@@ -176,7 +176,7 @@ def enroll(
     return {"enrolled": True, "course_id": course_id}
 
 
-def _lesson_payload(lesson: Lesson, db: Session, user_id: int) -> dict:
+def _lesson_payload(lesson: Lesson, db: Session, user_id: int | None) -> dict:
     status, percent = lesson_state(db, user_id, lesson.id)
     exercises = [
         ExerciseOut.model_validate(exercise)
@@ -202,11 +202,11 @@ def _lesson_payload(lesson: Lesson, db: Session, user_id: int) -> dict:
 
 
 @router.get("/lessons/{lesson_id}", response_model=LessonDetail)
-def get_lesson(lesson_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_lesson(lesson_id: int, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
     lesson = db.get(Lesson, lesson_id)
     if not lesson or not lesson.is_published:
         raise HTTPException(status_code=404, detail="Lesson not found")
-    return _lesson_payload(lesson, db, user.id)
+    return _lesson_payload(lesson, db, user.id if user else None)
 
 
 @router.put("/lessons/{lesson_id}/progress")

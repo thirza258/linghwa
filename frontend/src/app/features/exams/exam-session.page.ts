@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { Attempt, Exam, Question } from '../../core/models';
 import { ClockPipe } from '../../core/pipes';
 import { SpeechService } from '../../core/speech.service';
@@ -127,7 +128,11 @@ interface LocalAnswer {
               <span>{{ timeLeft() < 300 ? 'hurry' : 'remaining' }}</span>
             </div>
             <div class="exam-actions">
-              <span class="save-state" [class.error]="saveState() === 'error'"><span class="save-dot"></span>{{ saveState() === 'saving' ? 'Saving…' : saveState() === 'error' ? 'Save failed' : 'All changes saved' }}</span>
+              @if (auth.isAuthenticated()) {
+                <span class="save-state" [class.error]="saveState() === 'error'"><span class="save-dot"></span>{{ saveState() === 'saving' ? 'Saving…' : saveState() === 'error' ? 'Save failed' : 'All changes saved' }}</span>
+              } @else {
+                <span class="save-state guest-save"><span class="save-dot"></span>Guest attempt · not saved</span>
+              }
               <button class="icon-btn" type="button" (click)="toggleFullscreen()" title="Fullscreen"><app-icon name="eye" [size]="15" /></button>
               <button class="btn btn-ghost btn-sm exit-btn" type="button" (click)="exitOpen.set(true)">Exit</button>
             </div>
@@ -263,6 +268,7 @@ interface LocalAnswer {
               <p class="eyebrow">Submit examination</p>
               <h2>Ready to close the paper?</h2>
               <p>Once submitted, answers are graded and cannot be changed. Unanswered questions receive zero.</p>
+              @if (!auth.isAuthenticated()) { <div class="guest-modal-note">This guest attempt will be graded but not saved. Sign in to keep the result.</div> }
               <div class="submit-stats">
                 <div><strong>{{ answeredCount() }}</strong><span>answered</span></div>
                 <div><strong>{{ e.questions.length - answeredCount() }}</strong><span>unanswered</span></div>
@@ -285,7 +291,7 @@ interface LocalAnswer {
               <span class="submit-icon"><app-icon name="alert" [size]="22" /></span>
               <p class="eyebrow">Leave the exam room?</p>
               <h2>Your timer keeps running.</h2>
-              <p>Answers are saved, but leaving does not pause the examination. You can return from the Exam Lab while the attempt is still in progress.</p>
+              <p>{{ auth.isAuthenticated() ? 'Answers are saved, but leaving does not pause the examination. You can return from the Exam Lab while the attempt is still in progress.' : 'This guest attempt will be lost if you leave. Sign in to save future attempts.' }}</p>
               <div class="submit-actions">
                 <button class="btn btn-ghost" type="button" (click)="exitOpen.set(false)">Stay here</button>
                 <button class="btn btn-primary" type="button" (click)="leave()">Leave & keep attempt</button>
@@ -338,6 +344,8 @@ interface LocalAnswer {
       .save-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
       .save-state.error { color: var(--red); }
       .save-state.error .save-dot { background: var(--red); }
+      .save-state.guest-save .save-dot { background: var(--gold); }
+      .guest-modal-note { font-size: 8px; color: var(--gold); background: var(--gold-soft); border-radius: 5px; padding: 6px 8px; margin-bottom: 10px; line-height: 1.5; }
       .exit-btn { font-size: 9px; }
       .exam-body { flex: 1; display: flex; align-items: stretch; min-height: 0; }
       .palette { width: 240px; flex: 0 0 auto; border-right: 1px solid var(--line); background: var(--surface-2); padding: 18px 14px; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto; display: flex; flex-direction: column; }
@@ -501,6 +509,7 @@ export class ExamSessionPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly speech = inject(SpeechService);
   private readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
 
   readonly exam = signal<Exam | null>(null);
   readonly attempt = signal<Attempt | null>(null);
@@ -565,7 +574,7 @@ export class ExamSessionPage implements OnInit, OnDestroy {
     this.route.paramMap.subscribe((params) => {
       const slug = params.get('slug');
       const attemptId = Number(params.get('attemptId'));
-      if (slug && attemptId) {
+      if (slug && Number.isFinite(attemptId)) {
         this.attemptId = attemptId;
         void this.load(slug, attemptId);
       }
@@ -582,6 +591,31 @@ export class ExamSessionPage implements OnInit, OnDestroy {
     this.loading.set(true);
     this.error.set('');
     try {
+      if (attemptId === 0) {
+        const exam = await firstValueFrom(this.api.get<Exam>(`/exams/${slug}`));
+        this.exam.set(exam);
+        const now = new Date().toISOString();
+        this.attempt.set({
+          id: 0,
+          exam_id: exam.id,
+          exam_title: exam.title,
+          exam_slug: exam.slug,
+          status: 'in_progress',
+          started_at: now,
+          submitted_at: null,
+          score: null,
+          section_scores: {},
+          time_spent_seconds: 0,
+          total_points: exam.total_points,
+          pass_score: exam.pass_score,
+          remaining_seconds: exam.duration_minutes * 60,
+          answers: [],
+        });
+        this.answers.set({});
+        this.startTimer(exam.duration_minutes * 60);
+        this.loading.set(false);
+        return;
+      }
       const [exam, attempt] = await Promise.all([
         firstValueFrom(this.api.get<Exam>(`/exams/${slug}`)),
         firstValueFrom(this.api.get<Attempt>(`/attempts/${attemptId}`)),
@@ -728,6 +762,10 @@ export class ExamSessionPage implements OnInit, OnDestroy {
   }
 
   private scheduleSave(questionId: number): void {
+    if (!this.auth.isAuthenticated() || this.attemptId === 0) {
+      this.saveState.set('saved');
+      return;
+    }
     const existing = this.saveTimers.get(questionId);
     if (existing) clearTimeout(existing);
     this.saveState.set('saving');
@@ -781,11 +819,16 @@ export class ExamSessionPage implements OnInit, OnDestroy {
       time_spent_seconds: this.local(q).timeSpent,
     }));
     try {
-      const result = await firstValueFrom(this.api.post<Attempt>(`/attempts/${this.attemptId}/submit`, { answers }));
+      const exam = this.exam();
+      const result = await firstValueFrom(
+        this.attemptId === 0
+          ? this.api.post<Attempt>(`/exams/${exam?.id}/grade`, { answers })
+          : this.api.post<Attempt>(`/attempts/${this.attemptId}/submit`, { answers })
+      );
       this.result.set(result);
       this.submitted.set(true);
       this.saveState.set('saved');
-      if (!auto) this.toast.success('Examination submitted. Your result is ready.');
+      if (!auto) this.toast.success(this.attemptId === 0 ? 'Guest examination graded. Sign in to save future results.' : 'Examination submitted. Your result is ready.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       this.toast.error(errorMessage(error));
@@ -850,6 +893,11 @@ export class ExamSessionPage implements OnInit, OnDestroy {
   }
 
   leave(): void {
+    if (!this.auth.isAuthenticated() || this.attemptId === 0) {
+      this.saveTimers.clear();
+      void this.router.navigate(['/exams']);
+      return;
+    }
     this.saveTimers.forEach((timeout) => {
       clearTimeout(timeout);
       const questionId = [...this.saveTimers.entries()].find(([, value]) => value === timeout)?.[0];

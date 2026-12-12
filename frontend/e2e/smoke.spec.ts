@@ -49,10 +49,7 @@ test('discovery assets are served', async ({ request }) => {
 
 test('login and core learner routes render', async ({ page }) => {
   await trackErrors(page);
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Use demo/i }).click();
-  await page.getByRole('button', { name: /^Sign in/i }).click();
-  await page.waitForURL('**/dashboard');
+  await loginWithUi(page);
   await expect(page.locator('h1')).toContainText('Ariana');
   await page.screenshot({ path: `${shots}/02-dashboard.png`, fullPage: true });
 
@@ -85,10 +82,7 @@ test('login and core learner routes render', async ({ page }) => {
 
 test('lesson and exercise flow', async ({ page }) => {
   await trackErrors(page);
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Use demo/i }).click();
-  await page.getByRole('button', { name: /^Sign in/i }).click();
-  await page.waitForURL('**/dashboard');
+  await loginWithUi(page);
   await page.goto('/courses/hsk-2-core');
   await expect(page.locator('h1')).toContainText('HSK 2');
   const firstLesson = page.locator('.lesson-row').first();
@@ -104,10 +98,7 @@ test('lesson and exercise flow', async ({ page }) => {
 
 test('characters stroke writer loads', async ({ page }) => {
   await trackErrors(page);
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Use demo/i }).click();
-  await page.getByRole('button', { name: /^Sign in/i }).click();
-  await page.waitForURL('**/dashboard');
+  await loginWithUi(page);
   await page.goto('/characters/学');
   await expect(page.locator('.big-char')).toContainText('学');
   await page.waitForTimeout(1000);
@@ -117,10 +108,7 @@ test('characters stroke writer loads', async ({ page }) => {
 
 test('exam briefing and session launch', async ({ page }) => {
   await trackErrors(page);
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Use demo/i }).click();
-  await page.getByRole('button', { name: /^Sign in/i }).click();
-  await page.waitForURL('**/dashboard');
+  await loginWithUi(page);
   await page.goto('/exams/hsk1-mock');
   await expect(page.locator('h1')).toContainText('HSK 1 Mock');
   await page.getByRole('button', { name: /Begin examination/i }).click();
@@ -143,11 +131,66 @@ test('admin console renders', async ({ page }) => {
   await page.screenshot({ path: `${shots}/08-admin.png`, fullPage: true });
 });
 
+
+test('login page exposes no demo credentials and links to guest access', async ({ page }) => {
+  await page.goto('/login');
+  const body = await page.locator('body').innerText();
+  expect(body).not.toContain('Mandarin123');
+  expect(body).not.toContain('Use demo');
+  await expect(page.getByText('Continue without an account')).toBeVisible();
+});
+
+test('guest can learn, practice, and use the tutor without an account', async ({ page }) => {
+  await trackErrors(page);
+  await page.goto('/courses');
+  await expect(page.locator('.course-card').first()).toBeVisible({ timeout: 12_000 });
+  await page.goto('/courses/hsk-2-core');
+  await expect(page.locator('h1')).toContainText('HSK 2');
+  await page.getByRole('link', { name: /Start learning/i }).click();
+  await expect(page.getByText('Guest mode', { exact: true })).toBeVisible({ timeout: 12_000 });
+  await expect(page.locator('app-exercise-player')).toBeVisible();
+  await page.locator('.option').first().click();
+  await page.getByRole('button', { name: /Check answer/i }).click();
+  await expect(page.locator('.result-box')).toBeVisible({ timeout: 12_000 });
+
+  await page.goto('/vocabulary');
+  await page.getByRole('button', { name: /review/i }).first().click();
+  await expect(page.locator('.guest-review-banner')).toBeVisible({ timeout: 10_000 });
+  await page.locator('.flashcard').click();
+  await page.locator('.rating.good').click();
+
+  await page.goto('/tutor');
+  await expect(page.locator('.guest-tutor-note')).toBeVisible({ timeout: 10_000 });
+  await page.locator('.suggestion-grid button').first().click();
+  await expect(page.locator('.message:not(.user)').last()).toContainText(/Mandarin|中文|很好|你好/i, { timeout: 20_000 });
+  await page.screenshot({ path: `${shots}/13-guest-learning.png`, fullPage: true });
+});
+
+test('guest can start a mock exam', async ({ page }) => {
+  await page.goto('/exams/hsk1-mock');
+  await expect(page.getByRole('button', { name: /Take guest examination/i })).toBeVisible();
+  await page.getByRole('button', { name: /Take guest examination/i }).click();
+  await page.waitForURL(/\/exams\/hsk1-mock\/take\/0/);
+  await expect(page.locator('.question-wrap')).toBeVisible({ timeout: 12_000 });
+  await expect(page.locator('.question-palette, .palette')).toBeVisible();
+  await expect(page.locator('.guest-save')).toBeVisible();
+  await page.screenshot({ path: `${shots}/14-guest-exam.png` });
+});
+
 test.afterAll(() => {
   if (consoleErrors.length) {
     console.log('BROWSER_ERRORS:\n' + consoleErrors.join('\n'));
   }
 });
+
+
+async function loginWithUi(page: Page) {
+  await page.goto('/login');
+  await page.locator('input[name="email"]').fill('demo@mandarin.academy');
+  await page.locator('input[name="password"]').fill('Mandarin123!');
+  await page.getByRole('button', { name: /^Sign in/i }).click();
+  await page.waitForURL('**/dashboard');
+}
 
 async function loginWithApi(page: Page) {
   await page.goto('/');
@@ -169,7 +212,7 @@ test('spaced repetition session advances', async ({ page }) => {
   await trackErrors(page);
   await loginWithApi(page);
   await page.goto('/vocabulary');
-  await page.getByRole('button', { name: /Review due cards/i }).first().click();
+  await page.getByRole('button', { name: /review/i }).first().click();
   await expect(page.locator('.flashcard')).toBeVisible({ timeout: 10_000 });
   await page.locator('.flashcard').click();
   await expect(page.locator('.rating-row')).toBeVisible();

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { WritingPrompt } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
@@ -118,14 +119,19 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
                 @if (result.feedback?.local_mode) {
                   <p class="local-note"><app-icon name="alert" [size]="12" /> Deterministic rubric mode is active. Scores are indicative; configure an AI provider for deeper evaluation.</p>
                 }
+                @if (!auth.isAuthenticated()) {
+                  <p class="local-note"><app-icon name="compass" [size]="12" /> Guest feedback is not saved. <a routerLink="/login">Sign in</a> to keep a writing journal.</p>
+                }
                 <button class="btn btn-ghost btn-sm" type="button" (click)="feedback.set(null)">Keep editing</button>
               </div>
             </div>
           }
 
           <section class="history-card">
-            <div class="section-head"><div><p class="eyebrow">Writing journal</p><h2>Your submissions</h2></div><span class="text-xs muted">{{ history().length }} saved</span></div>
-            @if (!history().length) {
+            <div class="section-head"><div><p class="eyebrow">Writing journal</p><h2>Your submissions</h2></div><span class="text-xs muted">{{ auth.isAuthenticated() ? history().length + ' saved' : 'Guest' }}</span></div>
+            @if (!auth.isAuthenticated()) {
+              <p class="muted text-sm">Sign in to keep a writing journal and receive a teacher-reviewable record. Guest feedback still works above.</p>
+            } @else if (!history().length) {
               <p class="muted text-sm">No writing submitted yet. Your first feedback will appear here.</p>
             } @else {
               @for (item of history(); track item.id) {
@@ -232,6 +238,7 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
 export class WritingPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
 
   readonly prompts = signal<WritingPrompt[]>([]);
   readonly selected = signal<WritingPrompt | null>(null);
@@ -251,12 +258,11 @@ export class WritingPage implements OnInit {
 
   async load(): Promise<void> {
     try {
-      const [prompts, history] = await Promise.all([
-        firstValueFrom(this.api.get<WritingPrompt[]>('/writing/prompts')),
-        firstValueFrom(this.api.get<any[]>('/writing/submissions')),
-      ]);
+      const prompts = await firstValueFrom(this.api.get<WritingPrompt[]>('/writing/prompts'));
       this.prompts.set(prompts);
-      this.history.set(history);
+      if (this.auth.isAuthenticated()) {
+        this.history.set(await firstValueFrom(this.api.get<any[]>('/writing/submissions')));
+      }
       if (prompts.length) this.selectPrompt(prompts[0]);
     } catch (error) {
       this.toast.error(errorMessage(error));
@@ -354,10 +360,10 @@ export class WritingPage implements OnInit {
         })
       );
       this.feedback.set(result);
-      this.history.update((items) => [result, ...items]);
+      if (this.auth.isAuthenticated()) this.history.update((items) => [result, ...items]);
       try { localStorage.removeItem(this.draftKey(prompt.id)); } catch { /* noop */ }
       this.draftRestored.set(false);
-      this.toast.success(`Feedback ready — ${result.score}/100.`);
+      this.toast.success(this.auth.isAuthenticated() ? `Feedback ready — ${result.score}/100.` : `Guest feedback ready — ${result.score}/100.`);
       setTimeout(() => document.getElementById('writing-feedback')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     } catch (error) {
       this.toast.error(errorMessage(error));

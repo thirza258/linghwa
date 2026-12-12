@@ -64,6 +64,8 @@ async def security_and_rate_limit(request: Request, call_next):
         limit = 20
     elif path.startswith("/api/ai/chat"):
         limit = 30
+    elif path.startswith("/api/writing/submissions"):
+        limit = 30
     elif path.startswith("/api/exercises/") or path.startswith("/api/reviews"):
         limit = 240
     key = f"{client}:{path}"

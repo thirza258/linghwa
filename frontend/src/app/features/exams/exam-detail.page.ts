@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { Exam } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
@@ -34,9 +35,9 @@ import { IconComponent } from '../../shared/icon.component';
         <div class="brief-start">
           <div class="start-seal hanzi">试</div>
           <button class="btn btn-cream btn-lg" type="button" (click)="start()" [disabled]="starting()">
-            @if (starting()) { <span class="spinner"></span> Preparing… } @else { Begin examination <app-icon name="arrow-right" [size]="15" /> }
+            @if (starting()) { <span class="spinner"></span> Preparing… } @else { {{ auth.isAuthenticated() ? 'Begin examination' : 'Take guest examination' }} <app-icon name="arrow-right" [size]="15" /> }
           </button>
-          <span>Timer begins immediately · Auto-save enabled</span>
+          <span>{{ auth.isAuthenticated() ? 'Timer begins immediately · Auto-save enabled' : 'Guest attempt · sign in to save the result' }}</span>
         </div>
       </header>
 
@@ -186,6 +187,7 @@ export class ExamDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  readonly auth = inject(AuthService);
 
   readonly exam = signal<Exam | null>(null);
   readonly attempts = signal<any[]>([]);
@@ -207,8 +209,12 @@ export class ExamDetailPage implements OnInit {
     try {
       const exam = await firstValueFrom(this.api.get<Exam>(`/exams/${slug}`));
       this.exam.set(exam);
-      const attempts = await firstValueFrom(this.api.get<any[]>('/attempts', { limit: 50 }));
-      this.attempts.set(attempts.filter((attempt) => attempt.exam_id === exam.id));
+      if (this.auth.isAuthenticated()) {
+        const attempts = await firstValueFrom(this.api.get<any[]>('/attempts', { limit: 50 }));
+        this.attempts.set(attempts.filter((attempt) => attempt.exam_id === exam.id));
+      } else {
+        this.attempts.set([]);
+      }
     } catch (error) {
       this.error.set(errorMessage(error));
     } finally {
@@ -219,6 +225,10 @@ export class ExamDetailPage implements OnInit {
   async start(): Promise<void> {
     const exam = this.exam();
     if (!exam) return;
+    if (!this.auth.isAuthenticated()) {
+      await this.router.navigate(['/exams', exam.slug, 'take', 0]);
+      return;
+    }
     this.starting.set(true);
     try {
       const response = await firstValueFrom(this.api.post<any>(`/exams/${exam.id}/start`));

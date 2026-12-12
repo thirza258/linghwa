@@ -21,14 +21,12 @@ export const routes: Routes = [
   },
   {
     path: 'exams/:slug/take/:attemptId',
-    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/exams/exam-session.page').then((m) => m.ExamSessionPage),
     title: 'Examination in progress · Mandarin Academy',
   },
   {
     path: '',
-    canActivate: [authGuard],
     loadComponent: () => import('./features/shell/shell.component').then((m) => m.ShellComponent),
     children: [
       {
@@ -145,6 +143,7 @@ export const routes: Routes = [
       },
       {
         path: 'progress',
+        canActivate: [authGuard],
         loadComponent: () => import('./features/progress/progress.page').then((m) => m.ProgressPage),
         title: 'My progress · Mandarin Academy',
       },
@@ -156,6 +155,7 @@ export const routes: Routes = [
       },
       {
         path: 'settings',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/settings/settings.page').then((m) => m.SettingsPage),
         title: 'Settings · Mandarin Academy',

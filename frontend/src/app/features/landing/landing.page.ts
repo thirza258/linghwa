@@ -51,11 +51,11 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
               grammar, six skills, and examination readiness — with an AI tutor that knows where you are.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary btn-lg" [routerLink]="auth.isAuthenticated() ? '/paths' : '/register'">
-                Begin your learning path <app-icon name="arrow-right" [size]="16" />
+              <a class="btn btn-primary btn-lg" routerLink="/paths">
+                {{ auth.isAuthenticated() ? 'Continue your learning path' : 'Explore learning paths' }} <app-icon name="arrow-right" [size]="16" />
               </a>
-              <a class="btn btn-ghost btn-lg" routerLink="/login">
-                <app-icon name="play" [size]="14" /> Explore the demo
+              <a class="btn btn-ghost btn-lg" routerLink="/dashboard">
+                <app-icon name="play" [size]="14" /> {{ auth.isAuthenticated() ? 'Open dashboard' : 'Explore without an account' }}
               </a>
             </div>
             <div class="hero-proof">

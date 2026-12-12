@@ -22,7 +22,7 @@ import { LogoComponent } from '../../shared/logo.component';
         <div class="auth-box fade-up">
           <p class="eyebrow">Welcome back</p>
           <h1>Continue your<br /><span class="serif red">Chinese journey.</span></h1>
-          <p class="auth-lead">Your lessons, reviews, streak, and exam history are waiting.</p>
+          <p class="auth-lead">Sign in only when you want to save your progress, review schedule, and exam results. You can explore every academy without an account.</p>
 
           <form (submit)="submit($event)" class="auth-form">
             @if (error()) {
@@ -58,15 +58,13 @@ import { LogoComponent } from '../../shared/logo.component';
             </button>
           </form>
 
-          <div class="demo-box">
-            <div class="row-between">
-              <div><strong>Try the demo learner</strong><span>Full progress, streak, reviews, and history.</span></div>
-              <button class="btn btn-soft btn-sm" type="button" (click)="demo()" [disabled]="loading()">Use demo</button>
-            </div>
-            <code>demo&#64;mandarin.academy · Mandarin123!</code>
-          </div>
+          <a class="guest-continue" routerLink="/courses">
+            <span><app-icon name="compass" [size]="16" /></span>
+            <div><strong>Continue without an account</strong><span>Explore courses, exercises, exams, and the AI tutor as a guest.</span></div>
+            <app-icon name="arrow-right" [size]="14" />
+          </a>
 
-          <p class="legal">By signing in, you agree to the academy's acceptable use policy. Demo accounts contain sample learning data.</p>
+          <p class="legal">By signing in, you agree to the academy's acceptable use policy. Sample content is for demonstration and requires academic review before publication.</p>
         </div>
       </section>
 
@@ -107,10 +105,13 @@ import { LogoComponent } from '../../shared/logo.component';
       .password-wrap { position: relative; display: block; }
       .password-wrap .input { padding-right: 46px; }
       .eye { position: absolute; right: 5px; top: 5px; width: 34px; height: 34px; border: 0; background: none; color: var(--ink-muted); cursor: pointer; display: grid; place-items: center; }
-      .demo-box { margin-top: 24px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 13px 15px; }
-      .demo-box strong { display: block; font-size: 11px; }
-      .demo-box span { display: block; font-size: 9.5px; color: var(--ink-muted); margin-top: 2px; }
-      .demo-box code { display: block; font-size: 9px; color: var(--ink-muted); margin-top: 9px; letter-spacing: .02em; }
+      .guest-continue { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; }
+      .guest-continue:hover { border-color: var(--red); }
+      .guest-continue > span { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 8px; background: var(--red-soft); color: var(--red); flex: 0 0 auto; }
+      .guest-continue > div { flex: 1; }
+      .guest-continue strong { display: block; font-size: 10px; }
+      .guest-continue div span { display: block; font-size: 8.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.4; }
+      .guest-continue > app-icon { color: var(--ink-muted); }
       .legal { margin-top: 18px; font-size: 8.5px; color: var(--ink-muted); line-height: 1.6; }
       .auth-art {
         margin: 12px 12px 12px 0; background: #1d1a16; color: #f5eee2; border-radius: 22px;
@@ -166,11 +167,6 @@ export class LoginPage {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly showPassword = signal(false);
-
-  demo(): void {
-    this.email = 'demo@mandarin.academy';
-    this.password = 'Mandarin123!';
-  }
 
   async submit(event: Event): Promise<void> {
     event.preventDefault();

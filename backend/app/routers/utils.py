@@ -22,7 +22,9 @@ def aware(value: datetime | None) -> datetime | None:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
 
 
-def lesson_state(db: Session, user_id: int, lesson_id: int) -> tuple[str, int]:
+def lesson_state(db: Session, user_id: int | None, lesson_id: int) -> tuple[str, int]:
+    if not user_id:
+        return "not_started", 0
     progress = db.scalar(
         select(LearningProgress).where(
             LearningProgress.user_id == user_id, LearningProgress.lesson_id == lesson_id
@@ -43,7 +45,9 @@ def course_lesson_ids(db: Session, course_id: int) -> list[int]:
     )
 
 
-def course_progress(db: Session, user_id: int, course_id: int) -> int:
+def course_progress(db: Session, user_id: int | None, course_id: int) -> int:
+    if not user_id:
+        return 0
     lesson_ids = course_lesson_ids(db, course_id)
     if not lesson_ids:
         return 0
@@ -57,7 +61,9 @@ def course_progress(db: Session, user_id: int, course_id: int) -> int:
     return round(completed * 100 / len(lesson_ids))
 
 
-def enrolled(db: Session, user_id: int, course_id: int) -> bool:
+def enrolled(db: Session, user_id: int | None, course_id: int) -> bool:
+    if not user_id:
+        return False
     return (
         db.scalar(
             select(Enrollment.id).where(

@@ -24,7 +24,7 @@ import { IconComponent } from '../../shared/icon.component';
         <div class="rail-label"><span>Conversations</span><span>{{ conversations().length }}</span></div>
         <div class="conversation-list">
           @if (!conversations().length) {
-            <p class="empty-conversations">Your practice conversations will appear here.</p>
+            <p class="empty-conversations">{{ auth.isAuthenticated() ? 'Your practice conversations will appear here.' : 'Guest conversation — sign in to save your history.' }}</p>
           }
           @for (conversation of conversations(); track conversation.id) {
             <button class="conversation-item" type="button" [class.active]="activeId() === conversation.id" (click)="openConversation(conversation.id)">
@@ -70,6 +70,9 @@ import { IconComponent } from '../../shared/icon.component';
                 }
               </div>
               <div class="welcome-note"><app-icon name="alert" [size]="12" /> {{ status()?.disclaimer }}</div>
+              @if (!auth.isAuthenticated()) {
+                <div class="guest-tutor-note"><app-icon name="compass" [size]="12" /> Guest mode is active. You can chat freely; <a routerLink="/login">sign in</a> to keep conversation history.</div>
+              }
             </div>
           } @else {
             <div class="message-list">
@@ -192,6 +195,8 @@ import { IconComponent } from '../../shared/icon.component';
       .suggestion-grid strong { display: block; font-size: 8.5px; }
       .suggestion-grid p { margin: 2px 0 0; font-size: 7.5px; color: var(--ink-muted); line-height: 1.45; }
       .welcome-note { display: flex; gap: 5px; align-items: flex-start; margin-top: 18px; font-size: 7px; color: var(--ink-muted); line-height: 1.5; max-width: 460px; text-align: left; }
+      .guest-tutor-note { display: flex; gap: 4px; align-items: center; margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: var(--gold-soft); color: var(--gold); font-size: 7.5px; }
+      .guest-tutor-note a { color: var(--red); font-weight: 700; }
       .message-list { padding: 18px; display: flex; flex-direction: column; gap: 17px; }
       .message { display: flex; gap: 9px; align-items: flex-start; max-width: 90%; }
       .message.user { flex-direction: row-reverse; align-self: flex-end; }
@@ -317,6 +322,10 @@ export class TutorPage implements OnInit {
   }
 
   async loadConversations(): Promise<void> {
+    if (!this.auth.isAuthenticated()) {
+      this.conversations.set([]);
+      return;
+    }
     try {
       this.conversations.set(await firstValueFrom(this.api.get<Conversation[]>('/ai/conversations')));
     } catch (error) {
@@ -377,6 +386,9 @@ export class TutorPage implements OnInit {
     if (!message || this.sending()) return;
     this.draft = '';
     this.sending.set(true);
+    const priorHistory = this.messages()
+      .slice(-12)
+      .map((item) => ({ role: item.role, content: item.content }));
     const optimistic: ChatMessage = { role: 'user', content: message };
     this.messages.update((messages) => [...messages, optimistic]);
     this.scrollChat();
@@ -387,11 +399,12 @@ export class TutorPage implements OnInit {
           conversation_id: this.activeId(),
           level: this.level(),
           mode: this.mode(),
+          history: this.auth.isAuthenticated() ? [] : priorHistory,
         })
       );
       this.activeId.set(response.conversation_id);
       this.messages.set(response.messages);
-      await this.loadConversations();
+      if (this.auth.isAuthenticated()) await this.loadConversations();
       this.scrollChat();
     } catch (error) {
       this.toast.error(errorMessage(error));

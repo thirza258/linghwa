@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from ..database import get_db
-from ..deps import get_current_user
+from ..deps import get_current_user, get_optional_user
 from ..models import ExamAnswer, ExamAttempt, Examination, Question, User
 from ..schemas import AnswerIn, ExamDetail, ExamSummary, SubmitExamIn
 from ..services import award_achievements, grade_response, record_study, text_similarity
@@ -39,7 +39,7 @@ def list_exams(
     exam_type: str | None = None,
     level: int | None = None,
     framework: str | None = None,
-    user: User = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     query = (
@@ -56,23 +56,24 @@ def list_exams(
         query = query.where(Examination.framework == framework)
     exams = list(db.scalars(query))
     latest = {}
-    for attempt in db.scalars(
-        select(ExamAttempt)
-        .where(ExamAttempt.user_id == user.id, ExamAttempt.status == "submitted")
-        .order_by(ExamAttempt.submitted_at)
-    ):
-        latest[attempt.exam_id] = {
-            "score": attempt.score,
-            "submitted_at": attempt.submitted_at,
-            "attempt_id": attempt.id,
-        }
+    if user is not None:
+        for attempt in db.scalars(
+            select(ExamAttempt)
+            .where(ExamAttempt.user_id == user.id, ExamAttempt.status == "submitted")
+            .order_by(ExamAttempt.submitted_at)
+        ):
+            latest[attempt.exam_id] = {
+                "score": attempt.score,
+                "submitted_at": attempt.submitted_at,
+                "attempt_id": attempt.id,
+            }
     return [
         {**_exam_summary(exam), "latest_attempt": latest.get(exam.id)} for exam in exams
     ]
 
 
 @router.get("/exams/{slug}")
-def get_exam(slug: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_exam(slug: str, db: Session = Depends(get_db)):
     exam = db.scalar(
         select(Examination)
         .where(Examination.slug == slug)
@@ -295,6 +296,77 @@ def _grade_exam_answer(question: Question, response: dict[str, Any]) -> tuple[bo
         response,
     )
     return correct, round(question.points * ratio, 1)
+
+
+@router.post("/exams/{exam_id}/grade")
+def grade_guest_exam(
+    exam_id: int,
+    payload: SubmitExamIn | None = None,
+    db: Session = Depends(get_db),
+):
+    """Grade a guest attempt without persisting an attempt or awarding XP."""
+    exam = db.scalar(
+        select(Examination)
+        .where(Examination.id == exam_id)
+        .options(selectinload(Examination.questions))
+    )
+    if not exam or not exam.is_published:
+        raise HTTPException(status_code=404, detail="Examination not found")
+    incoming = {
+        item.question_id: item
+        for item in (payload.answers if payload and payload.answers else [])
+    }
+    answers: list[dict[str, Any]] = []
+    sections: dict[str, dict[str, Any]] = {}
+    earned_total = 0.0
+    time_spent = 0
+    for question in exam.questions:
+        submitted = incoming.get(question.id)
+        response = submitted.response if submitted else {}
+        flagged = submitted.flagged if submitted else False
+        elapsed = submitted.time_spent_seconds if submitted else 0
+        correct, awarded = _grade_exam_answer(question, response or {})
+        time_spent += elapsed
+        earned_total += awarded
+        bucket = sections.setdefault(question.section, {"earned": 0.0, "total": 0, "percent": 0})
+        bucket["earned"] += awarded
+        bucket["total"] += question.points
+        answers.append(
+            {
+                "question_id": question.id,
+                "response": response or {},
+                "is_correct": correct,
+                "points_awarded": awarded,
+                "flagged": flagged,
+                "time_spent_seconds": elapsed,
+                "correct_answer": question.answer or {},
+                "explanation": question.explanation,
+                "question_type": question.question_type,
+                "section": question.section,
+            }
+        )
+    total_possible = sum(question.points for question in exam.questions) or exam.total_points
+    for bucket in sections.values():
+        bucket["earned"] = round(bucket["earned"], 1)
+        bucket["percent"] = round(bucket["earned"] * 100 / bucket["total"]) if bucket["total"] else 0
+    score = round(earned_total * 100 / total_possible, 1) if total_possible else 0
+    now = datetime.now(timezone.utc)
+    return {
+        "id": 0,
+        "exam_id": exam.id,
+        "exam_title": exam.title,
+        "exam_slug": exam.slug,
+        "status": "submitted",
+        "started_at": now,
+        "submitted_at": now,
+        "score": score,
+        "section_scores": sections,
+        "time_spent_seconds": time_spent,
+        "total_points": exam.total_points,
+        "pass_score": exam.pass_score,
+        "remaining_seconds": None,
+        "answers": answers,
+    }
 
 
 @router.post("/attempts/{attempt_id}/submit")

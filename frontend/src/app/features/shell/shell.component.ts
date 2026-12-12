@@ -83,7 +83,7 @@ interface NavGroup {
               <span class="chip gold">Free</span>
             </div>
             <p>Full HSK curriculum and three mock exams each month.</p>
-            <a routerLink="/settings" class="plan-link">View plans <app-icon name="arrow-right" [size]="13" /></a>
+            <a [routerLink]="auth.isAuthenticated() ? '/settings' : '/register'" class="plan-link">{{ auth.isAuthenticated() ? 'View plans' : 'See plans' }} <app-icon name="arrow-right" [size]="13" /></a>
           </div>
           @if (auth.user(); as user) {
             <div class="side-user">
@@ -95,6 +95,15 @@ interface NavGroup {
               <button class="icon-btn" type="button" (click)="auth.logout()" aria-label="Sign out">
                 <app-icon name="logout" [size]="16" />
               </button>
+            </div>
+          } @else {
+            <div class="side-user guest-side">
+              <span class="guest-avatar"><app-icon name="compass" [size]="17" /></span>
+              <div class="grow">
+                <strong>Exploring as guest</strong>
+                <span>Sign in to save progress</span>
+              </div>
+              <a class="icon-btn" routerLink="/login" aria-label="Sign in"><app-icon name="arrow-right" [size]="15" /></a>
             </div>
           }
         </div>
@@ -123,15 +132,18 @@ interface NavGroup {
           </form>
 
           <div class="top-actions">
-            <a class="streak" routerLink="/progress" title="Current streak">
-              <app-icon name="flame" [size]="16" />
-              <strong>{{ auth.user()?.streak_count ?? 0 }}</strong>
-              <span>day streak</span>
-            </a>
-            <span class="xp"><app-icon name="zap" [size]="15" /> {{ auth.user()?.xp ?? 0 }} XP</span>
+            @if (auth.isAuthenticated()) {
+              <a class="streak" routerLink="/progress" title="Current streak">
+                <app-icon name="flame" [size]="16" />
+                <strong>{{ auth.user()?.streak_count ?? 0 }}</strong>
+                <span>day streak</span>
+              </a>
+              <span class="xp"><app-icon name="zap" [size]="15" /> {{ auth.user()?.xp ?? 0 }} XP</span>
+            }
             <button class="icon-btn" type="button" (click)="theme.toggle()" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
               <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="17" />
             </button>
+            @if (auth.isAuthenticated()) {
             <div class="profile-wrap">
               <button class="avatar-trigger" type="button" (click)="toggleProfile($event)" aria-label="Open account menu">
                 <app-avatar
@@ -163,6 +175,11 @@ interface NavGroup {
                 </div>
               }
             </div>
+            } @else {
+              <span class="guest-chip">Guest</span>
+              <a class="guest-login" routerLink="/login">Sign in</a>
+              <a class="btn btn-primary btn-sm guest-cta" routerLink="/register">Save progress</a>
+            }
           </div>
         </header>
 
@@ -232,6 +249,8 @@ interface NavGroup {
       .side-user strong { display: block; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .side-user span { display: block; font-size: 9.5px; color: var(--ink-muted); margin-top: 2px; }
       .side-user .icon-btn { width: 31px; height: 31px; }
+      .guest-avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: var(--red-soft); color: var(--red); flex: 0 0 auto; }
+      .guest-side .icon-btn { width: 28px; height: 28px; }
       .main { margin-left: var(--sidebar); min-height: 100vh; }
       .topbar {
         position: sticky; top: 0; z-index: 30; height: var(--header); display: flex;
@@ -260,6 +279,10 @@ interface NavGroup {
         letter-spacing: .04em; color: var(--gold); background: var(--gold-soft);
         padding: 5px 9px; border-radius: 99px;
       }
+      .guest-chip { font-size: 8px; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; color: var(--ink-muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 4px 8px; }
+      .guest-login { font-size: 10px; font-weight: 700; color: var(--ink-soft); text-decoration: none; }
+      .guest-login:hover { color: var(--red); }
+      .guest-cta { min-height: 33px; font-size: 9px; }
       .profile-wrap { position: relative; }
       .avatar-trigger { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; }
       .profile-menu {
@@ -314,6 +337,9 @@ interface NavGroup {
         .top-search { display: none; }
         .top-actions { gap: 9px; }
         .xp { display: none; }
+        .guest-chip { display: none; }
+        .guest-cta { padding: 7px 9px; }
+        .guest-login { font-size: 9px; }
         .topbar { gap: 10px; }
         .content { padding: 22px 16px 92px; }
       }
@@ -374,6 +400,10 @@ export class ShellComponent {
   }
 
   private refreshDue(): void {
+    if (!this.auth.isAuthenticated()) {
+      this.dueCount.set(0);
+      return;
+    }
     fetch('/api/reviews/stats', {
       headers: {
         Authorization: `Bearer ${localStorage.getItem('mandarin_academy_token') ?? ''}`,
