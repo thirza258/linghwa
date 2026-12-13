@@ -9,5 +9,5 @@
   "tags": "Tags",
   "category": "Category",
   "by_author": "by {{author}}",
-  "no_category": "No category",
+  "no_category": "No category"
 }

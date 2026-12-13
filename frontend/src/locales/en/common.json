@@ -100,4 +100,16 @@
   "enterprise": "Enterprise",
   "signup": "Sign up",
   "signin": "Sign in",
+  "manage": "Manage",
+  "learner_plan": "Learner plan",
+  "plan_description": "Full HSK curriculum and three mock exams each month.",
+  "view_plans": "View plans",
+  "see_plans": "See plans",
+  "foundations": "Foundations",
+  "exploring_guest": "Exploring as a guest",
+  "sign_in_to_save": "Sign in to save progress",
+  "guest": "Guest",
+  "save_progress": "Save progress",
+  "open": "Open",
+  "days": "days"
 }

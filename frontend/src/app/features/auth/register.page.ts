@@ -3,26 +3,29 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { TranslationService } from '../../core/translation.service';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
+import { LanguageSelectorComponent } from '../../shared/language-selector.component';
 import { LogoComponent } from '../../shared/logo.component';
+import { TranslatePipe } from '../../shared/translate.pipe';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, LogoComponent],
+  imports: [FormsModule, RouterLink, IconComponent, LanguageSelectorComponent, LogoComponent, TranslatePipe],
   template: `
     <div class="auth-page">
       <section class="auth-main">
         <div class="auth-top">
           <a routerLink="/" class="brand"><app-logo /></a>
-          <span class="muted text-xs">Already learning? <a routerLink="/login">Sign in</a></span>
+          <span class="muted text-xs"><app-language-selector /> {{ 'authentication.already_learning' | translate }} <a routerLink="/login">{{ 'authentication.sign_in' | translate }}</a></span>
         </div>
 
         <div class="auth-box fade-up">
-          <p class="eyebrow">Begin at your level</p>
-          <h1>Build a Mandarin<br /><span class="serif red">practice that lasts.</span></h1>
-          <p class="auth-lead">Choose a target. We will sequence the curriculum, reviews, and exam preparation around it.</p>
+          <p class="eyebrow">{{ 'authentication.begin_at_level' | translate }}</p>
+          <h1>{{ 'authentication.register_title' | translate }}</h1>
+          <p class="auth-lead">{{ 'authentication.register_subtitle' | translate }}</p>
 
           <form (submit)="submit($event)" class="auth-form">
             @if (error()) {
@@ -30,11 +33,11 @@ import { LogoComponent } from '../../shared/logo.component';
             }
             <div class="two">
               <label class="field">
-                <span class="label">Full name</span>
+                <span class="label">{{ 'authentication.full_name' | translate }}</span>
                 <input class="input" [(ngModel)]="fullName" name="fullName" placeholder="Ariana Lee" required autocomplete="name" />
               </label>
               <label class="field">
-                <span class="label">Native language</span>
+                <span class="label">{{ 'authentication.native_language' | translate }}</span>
                 <select class="select" [(ngModel)]="nativeLanguage" name="nativeLanguage">
                   <option value="en">English</option>
                   <option value="id">Bahasa Indonesia</option>
@@ -43,65 +46,65 @@ import { LogoComponent } from '../../shared/logo.component';
               </label>
             </div>
             <label class="field">
-              <span class="label">Email address</span>
+                <span class="label">{{ 'authentication.email_address' | translate }}</span>
               <input class="input" type="email" [(ngModel)]="email" name="email" placeholder="you@example.com" required autocomplete="email" />
             </label>
             <div class="two">
               <label class="field">
-                <span class="label">Password</span>
-                <input class="input" type="password" [(ngModel)]="password" name="password" placeholder="8+ characters" required autocomplete="new-password" />
+                <span class="label">{{ 'authentication.password' | translate }}</span>
+                <input class="input" type="password" [(ngModel)]="password" name="password" [placeholder]="'authentication.password_min_length' | translate" required autocomplete="new-password" />
               </label>
               <label class="field">
-                <span class="label">Confirm password</span>
-                <input class="input" type="password" [(ngModel)]="confirmPassword" name="confirmPassword" placeholder="Repeat password" required autocomplete="new-password" />
+                <span class="label">{{ 'common.confirm_password' | translate }}</span>
+                <input class="input" type="password" [(ngModel)]="confirmPassword" name="confirmPassword" [placeholder]="'authentication.repeat_password' | translate" required autocomplete="new-password" />
               </label>
             </div>
             <div class="two">
               <label class="field">
-                <span class="label">Current level</span>
+                <span class="label">{{ 'authentication.target_level' | translate }}</span>
                 <select class="select" [(ngModel)]="targetLevel" name="targetLevel">
-                  <option [ngValue]="0">Absolute beginner</option>
+                  <option [ngValue]="0">{{ 'authentication.absolute_beginner' | translate }}</option>
                   @for (level of [1,2,3,4,5,6,7,8,9]; track level) {
                     <option [ngValue]="level">HSK {{ level }}</option>
                   }
                 </select>
               </label>
               <div class="field">
-                <span class="label">Character script</span>
+                <span class="label">{{ 'authentication.target_script' | translate }}</span>
                 <div class="script-toggle">
-                  <button type="button" [class.active]="script === 'simplified'" (click)="script = 'simplified'">简体 <span>Simplified</span></button>
-                  <button type="button" [class.active]="script === 'traditional'" (click)="script = 'traditional'">繁體 <span>Traditional</span></button>
+                  <button type="button" [class.active]="script === 'simplified'" (click)="script = 'simplified'">简体 <span>{{ 'authentication.simplified' | translate }}</span></button>
+                  <button type="button" [class.active]="script === 'traditional'" (click)="script = 'traditional'">繁體 <span>{{ 'authentication.traditional' | translate }}</span></button>
                 </div>
               </div>
             </div>
             <label class="checkbox">
               <input type="checkbox" [(ngModel)]="terms" name="terms" />
-              <span>I understand this is a demonstration platform and that AI feedback supplements, rather than replaces, reviewed teaching.</span>
+              <span>{{ 'authentication.register_terms' | translate }}</span>
             </label>
             <button class="btn btn-primary btn-lg w-full" type="submit" [disabled]="loading()">
-              @if (loading()) { <span class="spinner"></span> Creating your path… } @else { Create my learning path <app-icon name="arrow-right" [size]="15" /> }
+              @if (loading()) { <span class="spinner"></span> {{ 'authentication.creating_path' | translate }} } @else { {{ 'authentication.register_button' | translate }} <app-icon name="arrow-right" [size]="15" /> }
             </button>
           </form>
-          <p class="legal">Your placement is editable at any time. No payment information is required for the demo.</p>
+          <p class="legal">{{ 'authentication.placement_editable' | translate }}</p>
         </div>
       </section>
 
       <aside class="auth-art">
         <div class="art-grain"></div>
         <div class="art-top">
-          <span class="chip" style="background:rgba(255,255,255,.08);color:#d9c8b1;border-color:rgba(255,255,255,.12)">A deliberate path</span>
+          <span class="chip" style="background:rgba(255,255,255,.08);color:#d9c8b1;border-color:rgba(255,255,255,.12)">{{ 'authentication.deliberate_path' | translate }}</span>
           <span class="art-coord">EST. 2026 · 语言学院</span>
         </div>
         <div class="art-center">
           <span class="art-hanzi hanzi">行</span>
           <p class="hanzi">千里之行，始于足下。</p>
-          <span class="art-translation">A journey of a thousand li begins beneath your feet.</span>
+          <span class="art-translation">{{ 'authentication.register_quote_translation' | translate }}</span>
           <span class="art-source">— Laozi · 道德经</span>
         </div>
         <div class="art-steps">
-          <div><span>01</span><strong>Place</strong><p>Start where you actually are.</p></div>
-          <div><span>02</span><strong>Practise</strong><p>Six skills, one coherent system.</p></div>
-          <div><span>03</span><strong>Prove</strong><p>Timed exams and honest feedback.</p></div>
+          <div><span>01</span><strong>{{ 'authentication.step_place' | translate }}</strong><p>{{ 'authentication.step_place_body' | translate }}</p></div>
+          <div><span>02</span><strong>{{ 'authentication.step_practice' | translate }}</strong><p>{{ 'authentication.step_practice_body' | translate }}</p></div>
+          <div><span>03</span><strong>{{ 'authentication.step_prove' | translate }}</strong><p>{{ 'authentication.step_prove_body' | translate }}</p></div>
         </div>
         <span class="art-seal hanzi">学</span>
       </aside>
@@ -168,6 +171,7 @@ export class RegisterPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly translation = inject(TranslationService);
 
   fullName = '';
   email = '';
@@ -184,19 +188,19 @@ export class RegisterPage {
     event.preventDefault();
     this.error.set('');
     if (!this.fullName.trim() || !this.email.trim()) {
-      this.error.set('Enter your name and email address.');
+      this.error.set(this.translation.t('authentication.register_name_email_error'));
       return;
     }
     if (this.password.length < 8) {
-      this.error.set('Use a password of at least eight characters.');
+      this.error.set(this.translation.t('authentication.password_length_error'));
       return;
     }
     if (this.password !== this.confirmPassword) {
-      this.error.set('The passwords do not match.');
+      this.error.set(this.translation.t('authentication.password_match_error'));
       return;
     }
     if (!this.terms) {
-      this.error.set('Please acknowledge how AI feedback is used before continuing.');
+      this.error.set(this.translation.t('authentication.terms_error'));
       return;
     }
     this.loading.set(true);
@@ -209,7 +213,7 @@ export class RegisterPage {
         target_script: this.script,
         native_language: this.nativeLanguage,
       });
-      this.toast.success('Your learning path is ready. Begin with Foundations.');
+      this.toast.success(this.translation.t('authentication.register_success'));
       await this.router.navigate(['/dashboard']);
     } catch (error) {
       this.error.set(errorMessage(error));

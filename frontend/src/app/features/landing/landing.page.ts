@@ -3,40 +3,43 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
 import { IconComponent } from '../../shared/icon.component';
+import { LanguageSelectorComponent } from '../../shared/language-selector.component';
 import { LogoComponent } from '../../shared/logo.component';
 import { ProgressRingComponent } from '../../shared/progress-ring.component';
+import { TranslatePipe } from '../../shared/translate.pipe';
 
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, IconComponent, LogoComponent, ProgressRingComponent],
+  imports: [RouterLink, IconComponent, LanguageSelectorComponent, LogoComponent, ProgressRingComponent, TranslatePipe],
   template: `
     <div class="landing">
       <div class="announcement">
         <span class="dot"></span>
-        <span>HSK 3.0 curriculum, legacy HSK 2.0 exams, and TOCFL preparation are now live.</span>
-        <a routerLink="/register">Explore the academy <app-icon name="arrow-right" [size]="13" /></a>
+        <span>{{ 'home.announcement' | translate }}</span>
+        <a routerLink="/register">{{ 'home.announcement_link' | translate }} <app-icon name="arrow-right" [size]="13" /></a>
       </div>
 
       <header class="site-head">
         <a routerLink="/" class="brand"><app-logo /></a>
-        <nav class="site-nav" aria-label="Landing navigation">
-          <a href="#curriculum">Curriculum</a>
-          <a href="#academies">Academies</a>
-          <a href="#exams">Exam lab</a>
-          <a href="#tutor">AI tutor</a>
-          <a href="#method">Method</a>
+        <nav class="site-nav" [attr.aria-label]="'home.landing_navigation' | translate">
+          <a href="#curriculum">{{ 'navigation.curriculum' | translate }}</a>
+          <a href="#academies">{{ 'navigation.academies' | translate }}</a>
+          <a href="#exams">{{ 'navigation.exam_lab' | translate }}</a>
+          <a href="#tutor">{{ 'navigation.ai_tutor' | translate }}</a>
+          <a href="#method">{{ 'navigation.method' | translate }}</a>
         </nav>
         <div class="head-actions">
-          <button class="icon-btn" type="button" (click)="theme.toggle()" [attr.aria-label]="theme.isDark() ? 'Light mode' : 'Dark mode'">
+          <app-language-selector />
+          <button class="icon-btn" type="button" (click)="theme.toggle()" [attr.aria-label]="(theme.isDark() ? 'common.light_mode' : 'common.dark_mode') | translate">
             <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="17" />
           </button>
           @if (auth.isAuthenticated()) {
-            <a class="btn btn-ghost btn-sm" routerLink="/dashboard">Dashboard</a>
-            <a class="btn btn-primary btn-sm" routerLink="/courses">Continue learning</a>
+            <a class="btn btn-ghost btn-sm" routerLink="/dashboard">{{ 'navigation.dashboard' | translate }}</a>
+            <a class="btn btn-primary btn-sm" routerLink="/courses">{{ 'navigation.continue_learning' | translate }}</a>
           } @else {
-            <a class="sign-in" routerLink="/login">Sign in</a>
-            <a class="btn btn-primary btn-sm" routerLink="/register">Start free</a>
+            <a class="sign-in" routerLink="/login">{{ 'navigation.sign_in' | translate }}</a>
+            <a class="btn btn-primary btn-sm" routerLink="/register">{{ 'navigation.start_free' | translate }}</a>
           }
         </div>
       </header>
@@ -44,18 +47,15 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
       <main>
         <section class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">Curriculum-first Mandarin · HSK 1–9</p>
-            <h1>From <span class="hanzi accent">零</span> to fluency,<br />one deliberate step at a time.</h1>
-            <p class="hero-lead">
-              A complete Mandarin ecosystem built around real academic structure: pronunciation, Hanzi,
-              grammar, six skills, and examination readiness — with an AI tutor that knows where you are.
-            </p>
+            <p class="eyebrow">{{ 'home.hero_eyebrow' | translate }}</p>
+            <h1 [innerHTML]="'home.hero_heading' | translate"></h1>
+            <p class="hero-lead">{{ 'home.hero_lead' | translate }}</p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" routerLink="/paths">
-                {{ auth.isAuthenticated() ? 'Continue your learning path' : 'Explore learning paths' }} <app-icon name="arrow-right" [size]="16" />
+                {{ (auth.isAuthenticated() ? 'home.hero_continue' : 'home.hero_explore') | translate }} <app-icon name="arrow-right" [size]="16" />
               </a>
               <a class="btn btn-ghost btn-lg" routerLink="/dashboard">
-                <app-icon name="play" [size]="14" /> {{ auth.isAuthenticated() ? 'Open dashboard' : 'Explore without an account' }}
+                <app-icon name="play" [size]="14" /> {{ (auth.isAuthenticated() ? 'home.hero_open_dashboard' : 'navigation.explore_without_account') | translate }}
               </a>
             </div>
             <div class="hero-proof">
@@ -65,7 +65,7 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
                 <span style="background:#7c6b3f">DP</span>
                 <span style="background:#3f7a6d">SR</span>
               </div>
-              <p><strong>12,400+</strong> deliberate learners<br /><span>Studying across 38 countries.</span></p>
+              <p><strong>{{ 'home.hero_proof' | translate }}</strong><br /><span>{{ 'home.hero_proof_countries' | translate }}</span></p>
             </div>
           </div>
 
@@ -75,8 +75,8 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
               <div class="char-meta"><span class="chip red">HSK 1</span><span class="mono">xué</span></div>
               <div class="mega-hanzi hanzi">学</div>
               <div class="char-caption">
-                <strong>to learn · to study</strong>
-                <span>8 strokes · radical 子</span>
+                <strong>{{ 'home.character_meaning' | translate }}</strong>
+                <span>{{ 'home.character_strokes' | translate }}</span>
               </div>
               <div class="stroke-row">
                 <span style="width:18%"></span><span style="width:9%"></span><span style="width:24%"></span><span style="width:13%"></span><span style="width:30%"></span>
@@ -85,111 +85,107 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
 
             <div class="float-card streak-card">
               <span class="float-icon red"><app-icon name="flame" [size]="18" /></span>
-              <div><strong>7-day streak</strong><span>18 minutes today</span></div>
+              <div><strong>{{ 'home.hero_streak' | translate }}</strong><span>{{ 'home.hero_streak_day' | translate }}</span></div>
               <app-progress-ring [percent]="78" [size]="44" [stroke]="4" [showValue]="false">
                 <span class="tiny-pct">78%</span>
               </app-progress-ring>
             </div>
 
             <div class="float-card lesson-card">
-              <div class="row-between"><span class="chip plain">Next lesson</span><span class="text-xs muted">12 min</span></div>
-              <strong>Ordering tea in Chengdu</strong>
+              <div class="row-between"><span class="chip plain">{{ 'home.hero_lesson' | translate }}</span><span class="text-xs muted">{{ 'home.hero_lesson_duration' | translate }}</span></div>
+              <strong>{{ 'home.hero_lesson_title' | translate }}</strong>
               <div class="bar"><span style="width:42%"></span></div>
-              <span class="text-xs muted">HSK 2 · Speaking</span>
+              <span class="text-xs muted">{{ 'home.hero_lesson_level' | translate }}</span>
             </div>
 
             <div class="float-card ai-card">
-              <div class="row"><span class="ai-dot"><app-icon name="sparkles" [size]="14" /></span><strong>AI feedback</strong></div>
-              <p>“Your sentence is natural. You can also say <span class="hanzi">我想去中国工作，所以我正在学习中文。</span>”</p>
+              <div class="row"><span class="ai-dot"><app-icon name="sparkles" [size]="14" /></span><strong>{{ 'home.hero_ai_feedback' | translate }}</strong></div>
+              <p>“{{ 'home.hero_ai_feedback_quote' | translate }} <span class="hanzi">{{ 'home.hero_ai_sentence' | translate }}</span>”</p>
               <div class="row wrap"><span class="tag">所以</span><span class="tag">正在</span><span class="tag">+2 new words</span></div>
             </div>
 
-            <div class="seal-note"><span class="hanzi">语</span><small>YǓ · LANGUAGE</small></div>
+            <div class="seal-note"><span class="hanzi">语</span><small>{{ 'home.hero_language' | translate }}</small></div>
           </div>
         </section>
 
-        <section class="stat-band" aria-label="Academy statistics">
-          <div><strong>9</strong><span>HSK levels</span></div>
-          <div><strong>6</strong><span>core skills</span></div>
-          <div><strong>10</strong><span>mock exam formats</span></div>
-          <div><strong>1</strong><span>adaptive AI tutor</span></div>
-          <div><strong>2</strong><span>script systems</span></div>
+        <section class="stat-band" [attr.aria-label]="'home.academy_statistics' | translate">
+          <div><strong>9</strong><span>{{ 'home.stat_hsk_levels' | translate }}</span></div>
+          <div><strong>6</strong><span>{{ 'home.stat_core_skills' | translate }}</span></div>
+          <div><strong>10</strong><span>{{ 'home.stat_mock_exams' | translate }}</span></div>
+          <div><strong>1</strong><span>{{ 'home.stat_ai_tutor' | translate }}</span></div>
+          <div><strong>2</strong><span>{{ 'home.stat_script_systems' | translate }}</span></div>
         </section>
 
         <section class="section method" id="method">
           <div class="section-intro">
-            <p class="eyebrow">The Mandarin Academy difference</p>
-            <h2>A curriculum,<br />not a chatbot with a textbook.</h2>
-            <p>
-              Most platforms optimise for the streak. We optimise for durable ability. Every lesson
-              sits inside a versioned curriculum, every exercise has a validatable answer, and every
-              AI response is a supplement to reviewed teaching — not a replacement for it.
-            </p>
+            <p class="eyebrow">{{ 'home.method_difference' | translate }}</p>
+            <h2 [innerHTML]="'home.method_heading' | translate"></h2>
+            <p>{{ 'home.method_paragraph' | translate }}</p>
             <div class="method-points">
-              <div><app-icon name="check" [size]="16" /><span>HSK 2.0 and 3.0 kept distinct</span></div>
-              <div><app-icon name="check" [size]="16" /><span>Simplified and Traditional side by side</span></div>
-              <div><app-icon name="check" [size]="16" /><span>FSRS-inspired spaced repetition</span></div>
-              <div><app-icon name="check" [size]="16" /><span>Role-based teacher and admin tools</span></div>
+              <div><app-icon name="check" [size]="16" /><span>{{ 'home.method_hsk_2.0_3.0' | translate }}</span></div>
+              <div><app-icon name="check" [size]="16" /><span>{{ 'home.method_side_by_side' | translate }}</span></div>
+              <div><app-icon name="check" [size]="16" /><span>{{ 'home.method_fsrs' | translate }}</span></div>
+              <div><app-icon name="check" [size]="16" /><span>{{ 'home.method_role_based' | translate }}</span></div>
             </div>
           </div>
           <div class="method-visual">
             <div class="quote-card">
               <span class="quote-mark">“</span>
               <p class="hanzi">不积跬步，无以至千里。</p>
-              <p class="quote-translation">Without accumulating small steps, there is no way to reach a thousand li.</p>
+              <p class="quote-translation">{{ 'home.quote_translation' | translate }}</p>
               <span class="quote-source">— Xunzi · 劝学</span>
             </div>
             <div class="mini-grid">
-              <div class="mini-card"><app-icon name="target" [size]="18" /><strong>Diagnose</strong><span>Placement and weakness map</span></div>
-              <div class="mini-card"><app-icon name="map" [size]="18" /><strong>Sequence</strong><span>Prerequisite-aware lessons</span></div>
-              <div class="mini-card"><app-icon name="repeat" [size]="18" /><strong>Retain</strong><span>Adaptive review scheduling</span></div>
-              <div class="mini-card"><app-icon name="clipboard" [size]="18" /><strong>Prove</strong><span>Timed exam simulation</span></div>
+              <div class="mini-card"><app-icon name="target" [size]="18" /><strong>{{ 'home.method_diagnose' | translate }}</strong><span>{{ 'home.method_diagnose_body' | translate }}</span></div>
+              <div class="mini-card"><app-icon name="map" [size]="18" /><strong>{{ 'home.method_sequence' | translate }}</strong><span>{{ 'home.method_sequence_body' | translate }}</span></div>
+              <div class="mini-card"><app-icon name="repeat" [size]="18" /><strong>{{ 'home.method_retain' | translate }}</strong><span>{{ 'home.method_retain_body' | translate }}</span></div>
+              <div class="mini-card"><app-icon name="clipboard" [size]="18" /><strong>{{ 'home.method_prove' | translate }}</strong><span>{{ 'home.method_prove_body' | translate }}</span></div>
             </div>
           </div>
         </section>
 
         <section class="section curriculum" id="curriculum">
           <div class="section-intro centered">
-            <p class="eyebrow">The complete ladder</p>
-            <h2>One path from first tone<br />to academic Mandarin.</h2>
-            <p>Foundation through HSK 9, with real-world tracks branching from every stage.</p>
+            <p class="eyebrow">{{ 'navigation.curriculum' | translate }}</p>
+            <h2>{{ 'home.curriculum_one_path' | translate }}</h2>
+            <p>{{ 'home.curriculum_intro' | translate }}</p>
           </div>
           <div class="level-rail">
             @for (level of levels; track level.code; let i = $index) {
               <div class="level-step" [style.--accent]="level.color">
                 <span class="level-index">{{ level.code }}</span>
                 <div class="level-dot"></div>
-                <strong>{{ level.name }}</strong>
-                <p>{{ level.blurb }}</p>
-                <span class="level-target">{{ level.words }}</span>
+                <strong>{{ level.nameKey | translate }}</strong>
+                <p>{{ level.blurbKey | translate }}</p>
+                <span class="level-target">{{ 'home.curriculum_level_target' | translate: { words: '' + level.words } }}</span>
               </div>
             }
           </div>
           <div class="rail-cta">
-            <a class="btn btn-ghost" routerLink="/paths">Explore all learning paths <app-icon name="arrow-right" [size]="14" /></a>
-            <span class="muted text-xs">HSK 3.0 · Nine levels · 11,000+ word target</span>
+            <a class="btn btn-ghost" routerLink="/paths">{{ 'navigation.explore_learning_paths' | translate }} <app-icon name="arrow-right" [size]="14" /></a>
+            <span class="muted text-xs">{{ 'home.curriculum_target_summary' | translate }}</span>
           </div>
         </section>
 
         <section class="section academies" id="academies">
           <div class="section-head">
             <div>
-              <p class="eyebrow">Six skills, eight academies</p>
-              <h2>Practice the parts<br />that make fluency possible.</h2>
+              <p class="eyebrow">{{ 'home.academies_six_skills' | translate }}</p>
+              <h2>{{ 'home.academies_difference' | translate }}</h2>
             </div>
-            <a routerLink="/courses">See the curriculum <app-icon name="arrow-right" [size]="13" /></a>
+            <a routerLink="/courses">{{ 'common.view_all' | translate }} <app-icon name="arrow-right" [size]="13" /></a>
           </div>
           <div class="academy-grid">
-            @for (academy of academies; track academy.title) {
+            @for (academy of academies; track academy.titleKey) {
               <a class="academy-card hover-lift" [routerLink]="academy.link">
                 <span class="academy-icon" [style.background]="academy.tint" [style.color]="academy.color">
                   <app-icon [name]="academy.icon" [size]="22" />
                 </span>
                 <div>
-                  <h3>{{ academy.title }}</h3>
-                  <p>{{ academy.body }}</p>
+                  <h3>{{ academy.titleKey | translate }}</h3>
+                  <p>{{ academy.bodyKey | translate }}</p>
                 </div>
-                <span class="academy-link">Open academy <app-icon name="arrow-right" [size]="12" /></span>
+                <span class="academy-link">{{ 'home.academy_open' | translate }} <app-icon name="arrow-right" [size]="12" /></span>
               </a>
             }
           </div>
@@ -198,26 +194,22 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         <section class="exam-section" id="exams">
           <div class="exam-inner">
             <div class="exam-copy">
-              <p class="eyebrow" style="color:#d9ad72">Exam lab</p>
-              <h2>Walk into the exam<br />already knowing the room.</h2>
-              <p>
-                A full-screen simulator with section navigation, countdown timing, question flagging,
-                autosave, and answer explanations. HSK, HSKK, BCT, YCT, TOCFL, and CTCSOL preparation
-                are separated by specification — never blurred together.
-              </p>
+              <p class="eyebrow" style="color:#d9ad72">{{ 'navigation.exam_lab' | translate }}</p>
+              <h2>{{ 'home.exam_lab_walk_in' | translate }}</h2>
+              <p>{{ 'home.exam_lab_simulator' | translate }} {{ 'home.exam_lab_preparation' | translate }}</p>
               <div class="exam-types">
                 <span>HSK 1–9</span><span>HSKK</span><span>BCT</span><span>YCT</span><span>TOCFL</span><span>CTCSOL</span>
               </div>
-              <a class="btn btn-primary" routerLink="/exams">Enter the exam lab <app-icon name="arrow-right" [size]="14" /></a>
+              <a class="btn btn-primary" routerLink="/exams">{{ 'home.exam_enter_lab' | translate }} <app-icon name="arrow-right" [size]="14" /></a>
             </div>
             <div class="exam-preview">
               <div class="exam-preview-head">
-                <div class="row"><span class="exam-dot"></span><span>HSK 3 · Mock examination</span></div>
+                <div class="row"><span class="exam-dot"></span><span>{{ 'home.exam_preview_title' | translate }}</span></div>
                 <span class="timer">38:42</span>
               </div>
               <div class="exam-progress"><span></span></div>
               <div class="exam-question">
-                <span class="exam-q-label">Listening · Question 12 of 40</span>
+                <span class="exam-q-label">{{ 'home.exam_preview_question' | translate }}</span>
                 <p class="hanzi">根据录音，选择正确答案。</p>
                 <div class="audio-wave">
                   @for (bar of [4,9,14,7,18,11,6,15,9,13,5,17,8,12,6]; track $index) {
@@ -232,8 +224,8 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
                 </div>
               </div>
               <div class="exam-foot">
-                <span><app-icon name="flag" [size]="12" /> Flag for review</span>
-                <span>Auto-saved <app-icon name="check" [size]="12" /></span>
+                <span><app-icon name="flag" [size]="12" />{{ 'home.exam_flag' | translate }}</span>
+                <span>{{ 'home.exam_autosaved' | translate }} <app-icon name="check" [size]="12" /></span>
               </div>
             </div>
           </div>
@@ -245,14 +237,14 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
               <div class="tutor-head">
                 <div class="row">
                   <span class="tutor-orb"><app-icon name="sparkles" [size]="16" /></span>
-                  <div><strong>Mandarin AI Tutor</strong><span>HSK 3 mode · conversation</span></div>
+                  <div><strong>{{ 'navigation.ai_tutor' | translate }}</strong><span>{{ 'home.tutor_mode' | translate }}</span></div>
                 </div>
-                <span class="chip green">Online</span>
+                <span class="chip green">{{ 'home.tutor_online' | translate }}</span>
               </div>
               <div class="chat-body">
                 <div class="chat-line assistant">
                   <span class="mini-orb">文</span>
-                  <div><p class="hanzi">你今天为什么学习中文？</p><span>Why are you studying Chinese today?</span></div>
+                  <div><p class="hanzi">你今天为什么学习中文？</p><span>{{ 'home.tutor_question_translation' | translate }}</span></div>
                 </div>
                 <div class="chat-line user">
                   <div><p class="hanzi">我学习中文，因为我想去中国工作。</p></div>
@@ -260,47 +252,44 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
                 <div class="chat-line assistant">
                   <span class="mini-orb">文</span>
                   <div>
-                    <p><strong>Grammatically correct.</strong> Your sentence is natural. You can also say:</p>
+                    <p><strong>{{ 'home.tutor_grammar_correct' | translate }}</strong> {{ 'home.hero_ai_feedback_quote' | translate }}:</p>
                     <p class="hanzi highlight-sentence">我想去中国工作，所以我正在学习中文。</p>
-                    <div class="row wrap"><span class="tag">所以 therefore</span><span class="tag">正在 currently</span></div>
+                    <div class="row wrap"><span class="tag">{{ 'home.tutor_tag_so' | translate }}</span><span class="tag">{{ 'home.tutor_tag_zai' | translate }}</span></div>
                   </div>
                 </div>
               </div>
-              <div class="chat-input"><span>Type in Mandarin, English, or Indonesian…</span><span class="send"><app-icon name="arrow-right" [size]="14" /></span></div>
+              <div class="chat-input"><span>{{ 'home.tutor_input_placeholder' | translate }}</span><span class="send"><app-icon name="arrow-right" [size]="14" /></span></div>
             </div>
-            <div class="tutor-badge"><app-icon name="shield" [size]="15" /><span>Level-aware feedback<br /><strong>Never one-size-fits-all</strong></span></div>
+            <div class="tutor-badge"><app-icon name="shield" [size]="15" /><span>{{ 'home.tutor_badge' | translate }}<br /><strong>{{ 'home.tutor_badge_sub' | translate }}</strong></span></div>
           </div>
           <div class="tutor-copy">
-            <p class="eyebrow">AI that teaches in context</p>
-            <h2>Your tutor remembers<br />what you are learning.</h2>
-            <p>
-              Conversation, grammar explanation, writing evaluation, and speaking practice adapt to
-              your HSK level, current lesson, review load, and recurring mistakes.
-            </p>
+            <p class="eyebrow">{{ 'home.tutor_teaches_in_context' | translate }}</p>
+            <h2>{{ 'home.tutor_remembers' | translate }}</h2>
+            <p>{{ 'home.tutor_conversation' | translate }}</p>
             <ul class="feature-list">
-              <li><app-icon name="check" [size]="15" /><span><strong>Explain, don't just translate.</strong> Understand why a sentence works.</span></li>
-              <li><app-icon name="check" [size]="15" /><span><strong>Separate errors from style.</strong> Honest feedback, not false correction.</span></li>
-              <li><app-icon name="check" [size]="15" /><span><strong>Voice and writing rooms.</strong> Practise the output, not only the input.</span></li>
+              <li><app-icon name="check" [size]="15" /><span>{{ 'home.tutor_explain' | translate }}</span></li>
+              <li><app-icon name="check" [size]="15" /><span>{{ 'home.tutor_separate' | translate }}</span></li>
+              <li><app-icon name="check" [size]="15" /><span>{{ 'home.tutor_voice_writing' | translate }}</span></li>
             </ul>
-            <a class="btn btn-primary" routerLink="/tutor">Meet your Mandarin tutor <app-icon name="sparkles" [size]="14" /></a>
+            <a class="btn btn-primary" routerLink="/tutor">{{ 'home.tutor_meet' | translate }} <app-icon name="sparkles" [size]="14" /></a>
           </div>
         </section>
 
         <section class="section practical">
           <div class="section-head">
             <div>
-              <p class="eyebrow">Beyond the examination</p>
-              <h2>Chinese you will actually use.</h2>
+              <p class="eyebrow">{{ 'home.practical_section' | translate }}</p>
+              <h2>{{ 'home.practical_chinese' | translate }}</h2>
             </div>
-            <a routerLink="/courses">All practical courses <app-icon name="arrow-right" [size]="13" /></a>
+            <a routerLink="/courses">{{ 'common.view_all' | translate }} <app-icon name="arrow-right" [size]="13" /></a>
           </div>
           <div class="practical-rail">
-            @for (course of practical; track course.title) {
+            @for (course of practical; track course.titleKey) {
               <a class="practical-card hover-lift" routerLink="/courses" [style.--tint]="course.tint">
                 <app-icon [name]="course.icon" [size]="20" />
-                <strong>{{ course.title }}</strong>
-                <span>{{ course.blurb }}</span>
-                <em>{{ course.level }}</em>
+                <strong>{{ course.titleKey | translate }}</strong>
+                <span>{{ course.blurbKey | translate }}</span>
+                <em>{{ course.levelKey | translate }}</em>
               </a>
             }
           </div>
@@ -308,16 +297,16 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
 
         <section class="section final-cta">
           <div class="cta-seal hanzi">学</div>
-          <p class="eyebrow">Begin at any level</p>
-          <h2>The longest journey starts<br />with a single <span class="hanzi red">学</span>.</h2>
-          <p>Take the placement path, set a target, and let the curriculum do the sequencing.</p>
+          <p class="eyebrow">{{ 'home.final_cta_begin' | translate }}</p>
+          <h2 [innerHTML]="'home.final_cta_heading' | translate"></h2>
+          <p>{{ 'home.final_cta_description' | translate }}</p>
           <div class="row" style="justify-content:center; flex-wrap:wrap">
             <a class="btn btn-primary btn-lg" [routerLink]="auth.isAuthenticated() ? '/dashboard' : '/register'">
-              Create your learning path <app-icon name="arrow-right" [size]="15" />
+              {{ 'home.final_cta_path' | translate }} <app-icon name="arrow-right" [size]="15" />
             </a>
-            <a class="btn btn-ghost btn-lg" routerLink="/login">Sign in to continue</a>
+            <a class="btn btn-ghost btn-lg" routerLink="/login">{{ 'home.final_cta_sign_in' | translate }}</a>
           </div>
-          <span class="text-xs muted">No credit card · Demo accounts available · Curriculum-first from day one</span>
+          <span class="text-xs muted">{{ 'home.final_cta_no_credit_card' | translate }}</span>
         </section>
       </main>
 
@@ -325,17 +314,17 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         <div class="footer-top">
           <div>
             <app-logo />
-            <p>An academically structured Mandarin learning ecosystem.<br />Pronunciation, Hanzi, six skills, examinations, and AI tutoring.</p>
+            <p>{{ 'home.footer_about' | translate }}</p>
           </div>
           <div class="footer-links">
-            <div><strong>Learn</strong><a routerLink="/paths">Learning paths</a><a routerLink="/courses">Courses</a><a routerLink="/vocabulary">Vocabulary</a><a routerLink="/characters">Characters</a></div>
-            <div><strong>Prepare</strong><a routerLink="/exams">Exam lab</a><a routerLink="/tutor">AI tutor</a><a routerLink="/progress">Progress</a><a routerLink="/leaderboard">Leaderboard</a></div>
-            <div><strong>Academy</strong><a href="#method">Our method</a><a href="#curriculum">Curriculum</a><a routerLink="/login">Sign in</a><a routerLink="/register">Create account</a></div>
+            <div><strong>{{ 'home.footer_learn' | translate }}</strong><a routerLink="/paths">{{ 'navigation.learning_paths' | translate }}</a><a routerLink="/courses">{{ 'navigation.courses' | translate }}</a><a routerLink="/vocabulary">{{ 'navigation.vocabulary' | translate }}</a><a routerLink="/characters">{{ 'navigation.characters' | translate }}</a></div>
+            <div><strong>{{ 'home.footer_prepare' | translate }}</strong><a routerLink="/exams">{{ 'navigation.exams' | translate }}</a><a routerLink="/tutor">{{ 'navigation.tutor' | translate }}</a><a routerLink="/progress">{{ 'navigation.progress' | translate }}</a><a routerLink="/leaderboard">{{ 'navigation.leaderboard' | translate }}</a></div>
+            <div><strong>{{ 'home.footer_academy' | translate }}</strong><a href="#method">{{ 'home.footer_method' | translate }}</a><a href="#curriculum">{{ 'home.footer_curriculum' | translate }}</a><a routerLink="/login">{{ 'home.footer_sign_in' | translate }}</a><a routerLink="/register">{{ 'home.footer_create_account' | translate }}</a></div>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© 2026 Mandarin Academy. A full-stack demonstration platform.</span>
-          <span>Demo audio uses browser speech. Replace with licensed native recordings for production.</span>
+          <span>{{ 'home.copyright' | translate }}</span>
+          <span>{{ 'home.demo_audio' | translate }}</span>
         </div>
       </footer>
     </div>
@@ -659,34 +648,34 @@ export class LandingPage {
   readonly theme = inject(ThemeService);
 
   readonly levels = [
-    { code: '0', name: 'Foundation', blurb: 'Pinyin, tones, and your first characters.', words: '80 words', color: '#9b6a3f' },
-    { code: '1', name: 'HSK 1', blurb: 'Everyday exchanges and basic grammar.', words: '150 words', color: '#a33a34' },
-    { code: '2', name: 'HSK 2', blurb: 'Travel, routines, and simple opinions.', words: '300 words', color: '#b2543f' },
-    { code: '3', name: 'HSK 3', blurb: 'Paragraphs, experiences, and reasons.', words: '600 words', color: '#a56b2f' },
-    { code: '4', name: 'HSK 4', blurb: 'Work, society, and abstract topics.', words: '1,200 words', color: '#7c7b3f' },
-    { code: '5', name: 'HSK 5', blurb: 'News, literature, and formal writing.', words: '2,500 words', color: '#3f7a6d' },
-    { code: '6', name: 'HSK 6', blurb: 'Academic and professional fluency.', words: '5,000 words', color: '#315e79' },
-    { code: '7', name: 'HSK 7', blurb: 'Translation and classical foundations.', words: '7,000 words', color: '#494d7a' },
-    { code: '8', name: 'HSK 8', blurb: 'Research, interpreting, and discourse.', words: '9,000 words', color: '#5a446f' },
-    { code: '9', name: 'HSK 9', blurb: 'Mastery, publishing, and literary analysis.', words: '11,000 words', color: '#2e2c33' },
+    { code: '0', nameKey: 'home.curriculum_foundation', blurbKey: 'home.curriculum_foundation_blurb', words: 80, color: '#9b6a3f' },
+    { code: '1', nameKey: 'home.curriculum_hsk_1', blurbKey: 'home.curriculum_hsk_1_blurb', words: 150, color: '#a33a34' },
+    { code: '2', nameKey: 'home.curriculum_hsk_2', blurbKey: 'home.curriculum_hsk_2_blurb', words: 300, color: '#b2543f' },
+    { code: '3', nameKey: 'home.curriculum_hsk_3', blurbKey: 'home.curriculum_hsk_3_blurb', words: 600, color: '#a56b2f' },
+    { code: '4', nameKey: 'home.curriculum_hsk_4', blurbKey: 'home.curriculum_hsk_4_blurb', words: 1200, color: '#7c7b3f' },
+    { code: '5', nameKey: 'home.curriculum_hsk_5', blurbKey: 'home.curriculum_hsk_5_blurb', words: 2500, color: '#3f7a6d' },
+    { code: '6', nameKey: 'home.curriculum_hsk_6', blurbKey: 'home.curriculum_hsk_6_blurb', words: 5000, color: '#315e79' },
+    { code: '7', nameKey: 'home.curriculum_hsk_7', blurbKey: 'home.curriculum_hsk_7_blurb', words: 7000, color: '#494d7a' },
+    { code: '8', nameKey: 'home.curriculum_hsk_8', blurbKey: 'home.curriculum_hsk_8_blurb', words: 9000, color: '#5a446f' },
+    { code: '9', nameKey: 'home.curriculum_hsk_9', blurbKey: 'home.curriculum_hsk_9_blurb', words: 11000, color: '#2e2c33' },
   ];
 
   readonly academies = [
-    { title: 'Pronunciation', body: 'Pinyin chart, tone pairs, minimal pairs, recording, and transcript-level assessment.', icon: 'volume', link: '/pronunciation', color: '#a33a34', tint: 'var(--red-soft)' },
-    { title: 'Characters', body: 'Radicals, decomposition, stroke order, handwriting, and simplified–traditional comparison.', icon: 'languages', link: '/characters', color: '#3f7a6d', tint: 'var(--green-soft)' },
-    { title: 'Vocabulary', body: 'HSK-tagged words, examples, collocations, and an FSRS-inspired review queue.', icon: 'layers', link: '/vocabulary', color: '#ac7e3f', tint: 'var(--gold-soft)' },
-    { title: 'Grammar', body: 'Structures, usage boundaries, mistakes, contrasts, and interactive checks.', icon: 'type', link: '/grammar', color: '#315e79', tint: 'var(--blue-soft)' },
-    { title: 'Listening', body: 'Graded audio, transcripts, dictation, slow playback, and shadowing.', icon: 'headphones', link: '/listening', color: '#8e4b3a', tint: 'rgba(142,75,58,.1)' },
-    { title: 'Speaking', body: 'Role-play scenarios, recording, speech recognition, and a level-aware partner.', icon: 'mic', link: '/speaking', color: '#a33a34', tint: 'var(--red-soft)' },
-    { title: 'Reading', body: 'Graded passages, pinyin toggle, click-to-translate, and comprehension.', icon: 'book', link: '/reading', color: '#3f7a6d', tint: 'var(--green-soft)' },
-    { title: 'Writing', body: 'Guided prompts, exam templates, rubric feedback, and teacher review.', icon: 'pen', link: '/writing', color: '#5a446f', tint: 'rgba(90,68,111,.1)' },
+    { titleKey: 'home.academy_pronunciation', bodyKey: 'home.academy_pronunciation_body', icon: 'volume', link: '/pronunciation', color: '#a33a34', tint: 'var(--red-soft)' },
+    { titleKey: 'home.academy_characters', bodyKey: 'home.academy_characters_body', icon: 'languages', link: '/characters', color: '#3f7a6d', tint: 'var(--green-soft)' },
+    { titleKey: 'home.academy_vocabulary', bodyKey: 'home.academy_vocabulary_body', icon: 'layers', link: '/vocabulary', color: '#ac7e3f', tint: 'var(--gold-soft)' },
+    { titleKey: 'home.academy_grammar', bodyKey: 'home.academy_grammar_body', icon: 'type', link: '/grammar', color: '#315e79', tint: 'var(--blue-soft)' },
+    { titleKey: 'home.academy_listening', bodyKey: 'home.academy_listening_body', icon: 'headphones', link: '/listening', color: '#8e4b3a', tint: 'rgba(142,75,58,.1)' },
+    { titleKey: 'home.academy_speaking', bodyKey: 'home.academy_speaking_body', icon: 'mic', link: '/speaking', color: '#a33a34', tint: 'var(--red-soft)' },
+    { titleKey: 'home.academy_reading', bodyKey: 'home.academy_reading_body', icon: 'book', link: '/reading', color: '#3f7a6d', tint: 'var(--green-soft)' },
+    { titleKey: 'home.academy_writing', bodyKey: 'home.academy_writing_body', icon: 'pen', link: '/writing', color: '#5a446f', tint: 'rgba(90,68,111,.1)' },
   ];
 
   readonly practical = [
-    { title: 'Survival Mandarin', blurb: 'The phrases that get you through day one.', icon: 'compass', level: 'Beginner', tint: '#a33a34' },
-    { title: 'Business Mandarin', blurb: 'Meetings, negotiation, and professional trust.', icon: 'briefcase', level: 'HSK 3+', tint: '#315e79' },
-    { title: 'Chinese for Technology', blurb: 'Software, AI, products, and engineering teams.', icon: 'cpu', level: 'HSK 4+', tint: '#3f7a6d' },
-    { title: 'Chinese News', blurb: 'Headlines, media literacy, and current affairs.', icon: 'newspaper', level: 'HSK 5+', tint: '#2e5963' },
-    { title: 'Chinese Literature', blurb: 'Poetry, short fiction, and close reading.', icon: 'feather', level: 'HSK 5+', tint: '#6d3f46' },
+    { titleKey: 'home.practical_survival', blurbKey: 'home.practical_survival_blurb', icon: 'compass', levelKey: 'home.level_beginner', tint: '#a33a34' },
+    { titleKey: 'home.practical_business', blurbKey: 'home.practical_business_blurb', icon: 'briefcase', levelKey: 'HSK 3+', tint: '#315e79' },
+    { titleKey: 'home.practical_technology', blurbKey: 'home.practical_technology_blurb', icon: 'cpu', levelKey: 'HSK 4+', tint: '#3f7a6d' },
+    { titleKey: 'home.practical_news', blurbKey: 'home.practical_news_blurb', icon: 'newspaper', levelKey: 'HSK 5+', tint: '#2e5963' },
+    { titleKey: 'home.practical_literature', blurbKey: 'home.practical_literature_blurb', icon: 'feather', levelKey: 'HSK 5+', tint: '#6d3f46' },
   ];
 }

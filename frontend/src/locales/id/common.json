@@ -89,4 +89,16 @@
   "enterprise": "Perusahaan",
   "signup": "Daftar",
   "signin": "Masuk",
+  "manage": "Kelola",
+  "learner_plan": "Paket belajar",
+  "plan_description": "Kurikulum HSK lengkap dan tiga ujian simulasi setiap bulan.",
+  "view_plans": "Lihat paket",
+  "see_plans": "Lihat paket",
+  "foundations": "Dasar",
+  "exploring_guest": "Menjelajah sebagai tamu",
+  "sign_in_to_save": "Masuk untuk menyimpan progres",
+  "guest": "Tamu",
+  "save_progress": "Simpan progres",
+  "open": "Buka",
+  "days": "hari"
 }

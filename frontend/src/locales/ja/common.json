@@ -89,4 +89,16 @@
   "enterprise": "エンタープライズ",
   "signup": "サインアップ",
   "signin": "サインイン",
+  "manage": "管理",
+  "learner_plan": "学習プラン",
+  "plan_description": "HSKカリキュラム全体と毎月3回の模擬試験を利用できます。",
+  "view_plans": "プランを見る",
+  "see_plans": "プランを見る",
+  "foundations": "基礎",
+  "exploring_guest": "ゲストとして利用中",
+  "sign_in_to_save": "進捗を保存するにはサインインしてください",
+  "guest": "ゲスト",
+  "save_progress": "進捗を保存",
+  "open": "開く",
+  "days": "日"
 }

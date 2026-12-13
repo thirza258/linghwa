@@ -6,5 +6,5 @@
   "forbidden": "権限がありません。",
   "timeout": "セッションがタイムアウトしました。再度ログインしてください。",
   "api_unreachable": "APIに到達できません。サーバーが実行されているか確認してください。",
-  "something_went_wrong": "何か問題が発生しました。",
+  "something_went_wrong": "何か問題が発生しました。"
 }

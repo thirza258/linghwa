@@ -89,4 +89,16 @@
   "enterprise": "Enterprise",
   "signup": "Regístrate",
   "signin": "Iniciar sesión",
+  "manage": "Administración",
+  "learner_plan": "Plan de aprendizaje",
+  "plan_description": "Todo el currículo HSK y tres exámenes de práctica cada mes.",
+  "view_plans": "Ver planes",
+  "see_plans": "Ver planes",
+  "foundations": "Fundamentos",
+  "exploring_guest": "Explorando como invitado",
+  "sign_in_to_save": "Inicia sesión para guardar tu progreso",
+  "guest": "Invitado",
+  "save_progress": "Guardar progreso",
+  "open": "Abrir",
+  "days": "días"
 }

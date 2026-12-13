@@ -7,34 +7,35 @@ import { DashboardData } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { ProgressRingComponent } from '../../shared/progress-ring.component';
+import { TranslatePipe } from '../../shared/translate.pipe';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, IconComponent, ProgressRingComponent],
+  imports: [RouterLink, IconComponent, ProgressRingComponent, TranslatePipe],
   template: `
     @if (!auth.isAuthenticated()) {
       <div class="dashboard guest-dashboard">
         <header class="dash-head">
           <div>
-            <p class="eyebrow">Guest preview</p>
-            <h1>Explore first. <span class="serif red">Save when ready.</span></h1>
-            <p class="sub">Every academy, lesson, exercise, mock exam, and tutor conversation is open without an account. Sign in only when you want to keep progress.</p>
+          <p class="eyebrow">{{ 'common.guest' | translate }}</p>
+          <h1>{{ 'dashboard.guest_heading' | translate }}</h1>
+          <p class="sub">{{ 'dashboard.guest_subheading' | translate }}</p>
           </div>
           <div class="head-meta">
-            <a class="btn btn-ghost" routerLink="/login">Sign in</a>
-            <a class="btn btn-primary" routerLink="/register">Create an account <app-icon name="arrow-right" [size]="14" /></a>
+            <a class="btn btn-ghost" routerLink="/login">{{ 'authentication.sign_in' | translate }}</a>
+            <a class="btn btn-primary" routerLink="/register">{{ 'authentication.register' | translate }} <app-icon name="arrow-right" [size]="14" /></a>
           </div>
         </header>
 
         <section class="guest-banner">
           <div>
-            <p class="eyebrow" style="color:#e5bd94">No sign-up wall</p>
-            <h2>Learn now. Save later.</h2>
-            <p>Try lessons and exercises, review vocabulary, take a full mock exam, or ask the AI tutor a question. Your work becomes persistent once you create an account.</p>
+            <p class="eyebrow" style="color:#e5bd94">{{ 'dashboard.guest_banner_eyebrow' | translate }}</p>
+            <h2>{{ 'dashboard.guest_banner_heading' | translate }}</h2>
+            <p>{{ 'dashboard.guest_banner_body' | translate }}</p>
             <div class="row wrap">
-              <a class="btn btn-cream" routerLink="/paths">Explore learning paths <app-icon name="arrow-right" [size]="14" /></a>
-              <a class="btn btn-ghost-on-dark" routerLink="/exams">Take a guest mock</a>
+              <a class="btn btn-cream" routerLink="/paths">{{ 'navigation.explore_learning_paths' | translate }} <app-icon name="arrow-right" [size]="14" /></a>
+              <a class="btn btn-ghost-on-dark" routerLink="/exams">{{ 'dashboard.guest_mock' | translate }}</a>
             </div>
           </div>
           <div class="guest-banner-mark hanzi">学</div>
@@ -43,56 +44,56 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
         <section class="guest-grid">
           <a class="guest-card" routerLink="/courses">
             <span class="guest-icon red"><app-icon name="book-open" [size]="21" /></span>
-            <div><p class="eyebrow">Curriculum</p><h3>Browse all courses</h3><p>Foundations through HSK 9, plus practical tracks for travel, business, media, and culture.</p></div>
-            <span class="guest-link">Open courses <app-icon name="arrow-right" [size]="12" /></span>
+            <div><p class="eyebrow">{{ 'navigation.curriculum' | translate }}</p><h3>{{ 'dashboard.guest_courses' | translate }}</h3><p>{{ 'dashboard.guest_courses_body' | translate }}</p></div>
+            <span class="guest-link">{{ 'common.open' | translate }} <app-icon name="arrow-right" [size]="12" /></span>
           </a>
           <a class="guest-card" routerLink="/vocabulary">
             <span class="guest-icon gold"><app-icon name="repeat" [size]="21" /></span>
-            <div><p class="eyebrow">Practice</p><h3>Review vocabulary</h3><p>Run a guest review session with Hanzi, Pinyin, meanings, and example sentences.</p></div>
-            <span class="guest-link">Start reviewing <app-icon name="arrow-right" [size]="12" /></span>
+            <div><p class="eyebrow">{{ 'navigation.practice' | translate }}</p><h3>{{ 'dashboard.guest_vocabulary' | translate }}</h3><p>{{ 'dashboard.guest_vocabulary_body' | translate }}</p></div>
+            <span class="guest-link">{{ 'dashboard.guest_review' | translate }} <app-icon name="arrow-right" [size]="12" /></span>
           </a>
           <a class="guest-card" routerLink="/exams">
             <span class="guest-icon green"><app-icon name="clipboard" [size]="21" /></span>
-            <div><p class="eyebrow">Exam lab</p><h3>Try a full mock</h3><p>Take a timed paper with instant grading and explanations. Sign in to save the result.</p></div>
-            <span class="guest-link">Open exam lab <app-icon name="arrow-right" [size]="12" /></span>
+            <div><p class="eyebrow">{{ 'navigation.exam_lab' | translate }}</p><h3>{{ 'dashboard.guest_exam' | translate }}</h3><p>{{ 'dashboard.guest_exam_body' | translate }}</p></div>
+            <span class="guest-link">{{ 'common.open' | translate }} {{ 'navigation.exam_lab' | translate }} <app-icon name="arrow-right" [size]="12" /></span>
           </a>
           <a class="guest-card" routerLink="/tutor">
             <span class="guest-icon blue"><app-icon name="sparkles" [size]="21" /></span>
-            <div><p class="eyebrow">AI tutor</p><h3>Ask a question</h3><p>Practise Chinese, get grammar explanations, or try a role-play without saving a history.</p></div>
-            <span class="guest-link">Meet the tutor <app-icon name="arrow-right" [size]="12" /></span>
+            <div><p class="eyebrow">{{ 'navigation.ai_tutor' | translate }}</p><h3>{{ 'dashboard.guest_tutor' | translate }}</h3><p>{{ 'dashboard.guest_tutor_body' | translate }}</p></div>
+            <span class="guest-link">{{ 'home.tutor_meet' | translate }} <app-icon name="arrow-right" [size]="12" /></span>
           </a>
           <a class="guest-card" routerLink="/dictionary">
             <span class="guest-icon red"><app-icon name="search" [size]="21" /></span>
-            <div><p class="eyebrow">Reference</p><h3>Search the dictionary</h3><p>Hanzi, Pinyin, English, and Indonesian lookup with examples and HSK context.</p></div>
-            <span class="guest-link">Open dictionary <app-icon name="arrow-right" [size]="12" /></span>
+            <div><p class="eyebrow">{{ 'dashboard.guest_reference' | translate }}</p><h3>{{ 'dashboard.guest_dictionary' | translate }}</h3><p>{{ 'dashboard.guest_dictionary_body' | translate }}</p></div>
+            <span class="guest-link">{{ 'common.open' | translate }} {{ 'navigation.dictionary' | translate }} <app-icon name="arrow-right" [size]="12" /></span>
           </a>
           <a class="guest-card" routerLink="/characters">
             <span class="guest-icon green"><app-icon name="languages" [size]="21" /></span>
-            <div><p class="eyebrow">Writing</p><h3>Practise characters</h3><p>Watch stroke order, break down radicals, and try the handwriting quiz.</p></div>
-            <span class="guest-link">Open characters <app-icon name="arrow-right" [size]="12" /></span>
+            <div><p class="eyebrow">{{ 'navigation.writing' | translate }}</p><h3>{{ 'dashboard.guest_characters' | translate }}</h3><p>{{ 'dashboard.guest_characters_body' | translate }}</p></div>
+            <span class="guest-link">{{ 'common.open' | translate }} {{ 'navigation.characters' | translate }} <app-icon name="arrow-right" [size]="12" /></span>
           </a>
         </section>
 
         <div class="guest-note">
           <app-icon name="shield" [size]="16" />
-          <p><strong>Only saving needs an account.</strong> Progress, review schedules, exam attempts, writings, recordings, and AI conversation history are stored when you sign in.</p>
+          <p><strong>{{ 'dashboard.guest_saving_title' | translate }}</strong> {{ 'dashboard.guest_saving_body' | translate }}</p>
         </div>
       </div>
     } @else {
     <div class="dashboard">
       <header class="dash-head">
         <div>
-          <p class="eyebrow">{{ today }}</p>
-          <h1>{{ greeting }}, <span class="serif red">{{ auth.firstName() }}.</span></h1>
-          <p class="sub">A little Mandarin today compounds into a lot of Mandarin next year.</p>
+          <p class="eyebrow">{{ 'dashboard.dash_head_eyebrow' | translate }}</p>
+          <h1>{{ 'common.welcome' | translate }}, <span class="serif red">{{ auth.firstName() }}.</span></h1>
+          <p class="sub">{{ 'dashboard.dash_head_sub' | translate }}</p>
         </div>
         @if (data(); as d) {
           <div class="head-meta">
             <div class="level-pill">
               <span class="hanzi">{{ d.user.profile?.current_level === 0 ? '始' : '学' }}</span>
-              <div><small>Current level</small><strong>{{ d.level_name }}</strong></div>
+              <div><small>{{ 'dashboard.current_level' | translate }}</small><strong>{{ d.level_name }}</strong></div>
             </div>
-            <a class="btn btn-primary" routerLink="/paths">Set next milestone <app-icon name="arrow-right" [size]="14" /></a>
+            <a class="btn btn-primary" routerLink="/paths">{{ 'dashboard.set_next_milestone' | translate }} <app-icon name="arrow-right" [size]="14" /></a>
           </div>
         }
       </header>
@@ -107,8 +108,8 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
       } @else if (error()) {
         <div class="card card-pad error-state">
           <app-icon name="alert" [size]="20" />
-          <div><strong>We could not load your dashboard.</strong><p>{{ error() }}</p></div>
-          <button class="btn btn-ghost btn-sm" (click)="load()">Retry</button>
+          <div><strong>{{ 'dashboard.load_error' | translate }}</strong><p>{{ error() }}</p></div>
+          <button class="btn btn-ghost btn-sm" (click)="load()">{{ 'common.try_again' | translate }}</button>
         </div>
       } @else if (data(); as d) {
         <div class="dash-grid">
@@ -116,44 +117,44 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
             <div class="continue-glow"></div>
             <div class="continue-watermark hanzi">学</div>
             <div class="continue-content">
-              <p class="eyebrow" style="color:#e5bd94">Continue learning</p>
+              <p class="eyebrow" style="color:#e5bd94">{{ 'dashboard.dash_continue_learning' | translate }}</p>
               @if (d.continue_learning; as c) {
                 <h2>{{ c.lesson_title }}</h2>
-                <p class="continue-course">{{ c.course_title }}<span>·</span>{{ c.lesson_duration }} min<span>·</span>{{ c.lesson_progress }}% complete</p>
+                <p class="continue-course">{{ c.course_title }}<span>·</span>{{ c.lesson_duration }} {{ 'dashboard.dash_lesson_duration' | translate }}<span>·</span>{{ c.lesson_progress }}% {{ 'dashboard.progress_complete' | translate }}</p>
                 <div class="bar continue-bar"><span [style.width.%]="c.lesson_progress || 3"></span></div>
                 <div class="continue-actions">
                   <a class="btn btn-cream" [routerLink]="['/lessons', c.lesson_id]">
-                    {{ c.lesson_progress > 0 ? 'Resume lesson' : 'Start lesson' }} <app-icon name="arrow-right" [size]="14" />
+                    {{ (c.lesson_progress > 0 ? 'dashboard.dash_continue_resume' : 'dashboard.dash_start_lesson') | translate }} <app-icon name="arrow-right" [size]="14" />
                   </a>
-                  <a class="continue-link" [routerLink]="['/courses', c.course_slug]">View course outline</a>
+                  <a class="continue-link" [routerLink]="['/courses', c.course_slug]">{{ 'dashboard.dash_view_course' | translate }}</a>
                 </div>
               } @else {
-                <h2>Your first lesson is waiting.</h2>
-                <p class="continue-course">Start with Foundations and build the sound system first.</p>
-                <a class="btn btn-cream" routerLink="/paths">Choose a learning path <app-icon name="arrow-right" [size]="14" /></a>
+                <h2>{{ 'dashboard.dash_your_first_lesson' | translate }}</h2>
+                <p class="continue-course">{{ 'dashboard.dash_first_lesson_start' | translate }}</p>
+                <a class="btn btn-cream" routerLink="/paths">{{ 'navigation.explore_learning_paths' | translate }} <app-icon name="arrow-right" [size]="14" /></a>
               }
             </div>
             <div class="continue-seal">
               <span class="chip" style="background:rgba(255,255,255,.1);color:#f5e8d5;border-color:rgba(255,255,255,.15)">{{ d.level_name }}</span>
-              <div class="mini-streak"><app-icon name="flame" [size]="16" /><strong>{{ d.stats.streak }}</strong><span>days</span></div>
+              <div class="mini-streak"><app-icon name="flame" [size]="16" /><strong>{{ d.stats.streak }}</strong><span>{{ 'common.days' | translate }}</span></div>
             </div>
           </section>
 
           <section class="goal-card card">
             <div class="row-between">
-              <div><p class="eyebrow">Today's practice</p><h3>{{ d.daily_goal.percent >= 100 ? 'Goal complete' : 'Keep the rhythm' }}</h3></div>
+              <div><p class="eyebrow">{{ 'dashboard.dash_daily_goal' | translate }}</p><h3>{{ (d.daily_goal.percent >= 100 ? 'dashboard.dash_goal_complete' : 'dashboard.dash_goal_keep') | translate }}</h3></div>
               <app-progress-ring [percent]="d.daily_goal.percent" [size]="78" [stroke]="6" />
             </div>
-            <p class="goal-line"><strong>{{ d.daily_goal.minutes_today }} min</strong> of {{ d.daily_goal.target_minutes }} min</p>
+            <p class="goal-line"><strong>{{ 'dashboard.dash_daily_minutes' | translate: { minutes: '' + d.daily_goal.minutes_today, target: '' + d.daily_goal.target_minutes } }}</strong></p>
             <div class="goal-actions">
               <a class="goal-action" routerLink="/vocabulary">
                 <span><app-icon name="layers" [size]="17" /></span>
-                <div><strong>{{ d.due_reviews }} cards due</strong><small>Adaptive review</small></div>
+                <div><strong>{{ 'dashboard.dash_due_reviews' | translate: { count: '' + d.due_reviews } }}</strong><small>{{ 'dashboard.dash_adaptive_review' | translate }}</small></div>
                 <app-icon name="chevron-right" [size]="14" />
               </a>
               <a class="goal-action" routerLink="/tutor">
                 <span><app-icon name="sparkles" [size]="17" /></span>
-                <div><strong>5-minute tutor</strong><small>Speak or write</small></div>
+                <div><strong>{{ 'dashboard.dash_5_minute_tutor' | translate }}</strong><small>{{ 'dashboard.dash_speak_or_write' | translate }}</small></div>
                 <app-icon name="chevron-right" [size]="14" />
               </a>
             </div>
@@ -162,30 +163,30 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
           <section class="stats-row">
             <div class="stat-card">
               <span class="stat-icon red"><app-icon name="flame" [size]="18" /></span>
-              <div><strong class="stat-value">{{ d.stats.streak }}</strong><span class="stat-label">day streak</span></div>
-              <span class="stat-note">Best kept daily</span>
+              <div><strong class="stat-value">{{ d.stats.streak }}</strong><span class="stat-label">{{ 'dashboard.dash_stat_streak' | translate }}</span></div>
+              <span class="stat-note">{{ 'dashboard.best_kept_daily' | translate }}</span>
             </div>
             <div class="stat-card">
               <span class="stat-icon gold"><app-icon name="zap" [size]="18" /></span>
-              <div><strong class="stat-value">{{ d.stats.xp }}</strong><span class="stat-label">total XP</span></div>
-              <span class="stat-note">Rank #{{ d.stats.leaderboard_rank }}</span>
+              <div><strong class="stat-value">{{ d.stats.xp }}</strong><span class="stat-label">{{ 'dashboard.dash_stat_xp' | translate }}</span></div>
+              <span class="stat-note">{{ 'dashboard.dash_stat_leaderboard' | translate: { rank: '' + d.stats.leaderboard_rank } }}</span>
             </div>
             <div class="stat-card">
               <span class="stat-icon green"><app-icon name="book-open" [size]="18" /></span>
-              <div><strong class="stat-value">{{ d.stats.lessons_completed }}</strong><span class="stat-label">lessons done</span></div>
-              <span class="stat-note">Keep sequencing</span>
+              <div><strong class="stat-value">{{ d.stats.lessons_completed }}</strong><span class="stat-label">{{ 'dashboard.dash_stat_lessons' | translate }}</span></div>
+              <span class="stat-note">{{ 'dashboard.keep_sequencing' | translate }}</span>
             </div>
             <div class="stat-card">
               <span class="stat-icon blue"><app-icon name="layers" [size]="18" /></span>
-              <div><strong class="stat-value">{{ d.stats.vocabulary_mastered }}</strong><span class="stat-label">words mastered</span></div>
-              <span class="stat-note">{{ d.stats.vocabulary_tracked }} tracked</span>
+              <div><strong class="stat-value">{{ d.stats.vocabulary_mastered }}</strong><span class="stat-label">{{ 'dashboard.words_mastered' | translate }}</span></div>
+              <span class="stat-note">{{ 'dashboard.dash_stat_words' | translate: { tracked: '' + d.stats.vocabulary_tracked } }}</span>
             </div>
           </section>
 
           <section class="weekly-card card card-pad">
             <div class="section-head">
-              <div><h2>This week</h2><p>{{ weeklyTotal() }} minutes across {{ d.weekly.length }} days</p></div>
-              <a routerLink="/progress">Full analytics <app-icon name="arrow-right" [size]="12" /></a>
+              <div><h2>{{ 'dashboard.dash_weekly_title' | translate }}</h2><p>{{ 'dashboard.dash_weekly_minutes' | translate: { total: '' + weeklyTotal(), days: '' + d.weekly.length } }}</p></div>
+              <a routerLink="/progress">{{ 'dashboard.full_analytics' | translate }} <app-icon name="arrow-right" [size]="12" /></a>
             </div>
             <div class="week-chart">
               @for (day of d.weekly; track day.date) {
@@ -199,40 +200,40 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
               }
             </div>
             <div class="week-footer">
-              <span><span class="legend-dot red"></span> Study minutes</span>
-              <span><span class="legend-dot gold"></span> {{ d.daily_goal.percent }}% daily goal</span>
+              <span><span class="legend-dot red"></span> {{ 'dashboard.dash_weekly_legend_study' | translate }}</span>
+              <span><span class="legend-dot gold"></span> {{ 'dashboard.dash_weekly_legend_goal' | translate: { percent: '' + d.daily_goal.percent } }}</span>
             </div>
           </section>
 
           <section class="readiness-card card card-pad">
             <div class="row-between">
-              <div><p class="eyebrow">Exam readiness</p><h3>{{ (d.user.profile?.target_level ?? 1) === 0 ? 'Foundations' : 'HSK ' + (d.user.profile?.target_level ?? 1) }} readiness</h3></div>
+              <div><p class="eyebrow">{{ 'dashboard.dash_readiness_title' | translate }}</p><h3>{{ 'dashboard.dash_level_readiness' | translate: { target_level: (d.user.profile?.target_level ?? 1) === 0 ? ('common.foundations' | translate) : 'HSK ' + (d.user.profile?.target_level ?? 1) } }}</h3></div>
               <app-progress-ring [percent]="d.stats.exam_readiness" [size]="68" [stroke]="5" color="var(--green)" />
             </div>
             <p class="readiness-copy">
               @if (d.days_to_exam !== null) {
-                {{ d.days_to_exam }} days until your target date. {{ d.stats.exams_taken }} mock exam{{ d.stats.exams_taken === 1 ? '' : 's' }} completed.
+                {{ 'dashboard.dash_readiness_until' | translate: { days: '' + d.days_to_exam, count: '' + d.stats.exams_taken, count_plural: d.stats.exams_taken === 1 ? '' : 's' } }}
               } @else {
-                Set an exam date and take a diagnostic to make this forecast useful.
+                {{ 'dashboard.dash_readiness_set_date' | translate }}
               }
             </p>
             <div class="readiness-bars">
-              <div><span>Mock average</span><strong>{{ d.stats.average_exam_score }}%</strong></div>
+              <div><span>{{ 'dashboard.mock_average' | translate }}</span><strong>{{ d.stats.average_exam_score }}%</strong></div>
               <div class="bar"><span [style.width.%]="d.stats.average_exam_score"></span></div>
-              <div><span>Vocabulary confidence</span><strong>{{ d.stats.vocabulary_tracked }} words</strong></div>
+              <div><span>{{ 'dashboard.vocabulary_confidence' | translate }}</span><strong>{{ 'dashboard.dash_readiness_vocabulary' | translate: { count: '' + d.stats.vocabulary_tracked } }}</strong></div>
               <div class="bar green"><span [style.width.%]="d.stats.vocabulary_tracked / 2"></span></div>
             </div>
-            <a class="btn btn-ghost btn-sm" routerLink="/exams">Open exam lab <app-icon name="arrow-right" [size]="13" /></a>
+            <a class="btn btn-ghost btn-sm" routerLink="/exams">{{ 'common.open' | translate }} {{ 'navigation.exam_lab' | translate }} <app-icon name="arrow-right" [size]="13" /></a>
           </section>
 
           <section class="challenge-card">
             <div class="challenge-glow"></div>
             <div class="row-between">
-              <span class="chip" style="background:rgba(255,255,255,.1);color:#efd3a9;border-color:rgba(255,255,255,.13)">Daily challenge</span>
-              <span class="challenge-xp">+{{ d.challenge.xp_reward }} XP</span>
+              <span class="chip" style="background:rgba(255,255,255,.1);color:#efd3a9;border-color:rgba(255,255,255,.13)">{{ 'dashboard.dash_challenge_title' | translate }}</span>
+              <span class="challenge-xp">{{ 'dashboard.dash_challenge_xp' | translate: { xp: '' + d.challenge.xp_reward } }}</span>
             </div>
             <h3>{{ d.challenge.title }}</h3>
-            <p>{{ d.challenge.description }}</p>
+            <p>{{ 'dashboard.dash_challenge_description' | translate }}</p>
             @if (d.challenge.focus_word; as word) {
               <div class="focus-word">
                 <span class="hanzi">{{ word.simplified }}</span>
@@ -240,13 +241,13 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
               </div>
               <p class="focus-example hanzi">{{ word.example }}</p>
             }
-            <a class="btn btn-cream btn-sm" routerLink="/vocabulary">Start the sprint <app-icon name="arrow-right" [size]="13" /></a>
+            <a class="btn btn-cream btn-sm" routerLink="/vocabulary">{{ 'dashboard.dash_challenge_start_sprint' | translate }} <app-icon name="arrow-right" [size]="13" /></a>
           </section>
 
           <section class="achievements-card card card-pad">
             <div class="section-head">
-              <div><h2>Recent honours</h2><p>Milestones earned through deliberate practice.</p></div>
-              <a routerLink="/progress">All achievements</a>
+              <div><h2>{{ 'dashboard.dash_achievements_title' | translate }}</h2><p>{{ 'dashboard.achievements_subtitle' | translate }}</p></div>
+              <a routerLink="/progress">{{ 'dashboard.dash_achievements_all' | translate }}</a>
             </div>
             @if (d.recent_achievements.length) {
               <div class="honours">
@@ -259,12 +260,12 @@ import { ProgressRingComponent } from '../../shared/progress-ring.component';
                 }
               </div>
             } @else {
-              <p class="muted text-sm">Complete your first lesson to earn the First Step award.</p>
+              <p class="muted text-sm">{{ 'dashboard.dash_achievements_first_step' | translate }}</p>
             }
           </section>
 
           <section class="announcements card card-pad">
-            <div class="section-head"><div><h2>Academy notes</h2></div></div>
+            <div class="section-head"><div><h2>{{ 'dashboard.dash_announcements_title' | translate }}</h2></div></div>
             @for (note of d.announcements; track note.id) {
               <div class="note">
                 <span class="note-dot"></span>
@@ -439,12 +440,6 @@ export class DashboardPage implements OnInit {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly todayIso = new Date().toISOString().slice(0, 10);
-  readonly today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  readonly greeting = (() => {
-    const hour = new Date().getHours();
-    return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  })();
-
   readonly weeklyTotal = computed(() =>
     (this.data()?.weekly ?? []).reduce((sum, day) => sum + day.minutes, 0)
   );

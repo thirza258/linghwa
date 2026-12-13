@@ -6,5 +6,5 @@
   "forbidden": "禁止访问。您没有权限。",
   "timeout": "会话已超时。请重新登录。",
   "api_unreachable": "API无法连接。请确认服务器是否运行。",
-  "something_went_wrong": "有什么出错了。",
+  "something_went_wrong": "有什么出错了。"
 }

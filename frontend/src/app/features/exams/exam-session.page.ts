@@ -10,6 +10,7 @@ import { ClockPipe } from '../../core/pipes';
 import { SpeechService } from '../../core/speech.service';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
+import { LanguageSelectorComponent } from '../../shared/language-selector.component';
 import { LogoComponent } from '../../shared/logo.component';
 import { ProgressRingComponent } from '../../shared/progress-ring.component';
 
@@ -22,7 +23,7 @@ interface LocalAnswer {
 @Component({
   selector: 'app-exam-session',
   standalone: true,
-  imports: [RouterLink, FormsModule, NgTemplateOutlet, IconComponent, LogoComponent, ClockPipe, ProgressRingComponent],
+  imports: [RouterLink, FormsModule, NgTemplateOutlet, IconComponent, LanguageSelectorComponent, LogoComponent, ClockPipe, ProgressRingComponent],
   template: `
     @if (loading()) {
       <div class="exam-loading"><span class="spinner"></span><p>Preparing the examination room…</p></div>
@@ -39,6 +40,7 @@ interface LocalAnswer {
           <header class="result-top">
             <a class="result-brand" routerLink="/exams"><app-logo [compact]="true" /></a>
             <span class="result-top-title">{{ e.title }}</span>
+            <app-language-selector />
             <a class="btn btn-ghost btn-sm" routerLink="/exams">Back to exam lab</a>
           </header>
           <main class="result-main">
@@ -128,6 +130,7 @@ interface LocalAnswer {
               <span>{{ timeLeft() < 300 ? 'hurry' : 'remaining' }}</span>
             </div>
             <div class="exam-actions">
+              <app-language-selector />
               @if (auth.isAuthenticated()) {
                 <span class="save-state" [class.error]="saveState() === 'error'"><span class="save-dot"></span>{{ saveState() === 'saving' ? 'Saving…' : saveState() === 'error' ? 'Save failed' : 'All changes saved' }}</span>
               } @else {

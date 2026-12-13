@@ -6,5 +6,5 @@
   "forbidden": "Forbidden. You don't have permission.",
   "timeout": "Session timed out. Please log in again.",
   "api_unreachable": "The API is unreachable. Is the server running?",
-  "something_went_wrong": "Something went wrong.",
+  "something_went_wrong": "Something went wrong."
 }

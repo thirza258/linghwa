@@ -1,144 +1,154 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { Component, ElementRef, HostListener, inject } from '@angular/core';
+import { TranslationService } from '../core/translation.service';
+import { TranslatePipe } from './translate.pipe';
+
+interface LocaleOption {
+  code: string;
+  shortName: string;
+  nativeName: string;
+  englishName: string;
+}
 
 @Component({
   selector: 'app-language-selector',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   template: `
-    <div class="language-selector" (click)="toggle()" role="button" aria-label="Select language">
-      <span>{{ selectedLocale }}</span>
-      <span class="selector-arrow">▼</span>
-    </div>
+    <div class="language-picker">
+      <button
+        class="language-selector"
+        type="button"
+        [attr.aria-label]="'common.language' | translate"
+        aria-haspopup="listbox"
+        [attr.aria-expanded]="isOpen"
+        [title]="selectedLocale.nativeName"
+        (click)="toggle()"
+      >
+        <span>{{ selectedLocale.shortName }}</span>
+        <span class="selector-arrow" aria-hidden="true">▼</span>
+      </button>
 
-    @if (isOpen; as open) {
-      <div class="language-dropdown" role="listbox">
-        @for (locale of availableLocales; track locale) {
-          <div
-            class="language-option"
-            role="option"
-            [attr.aria-selected]="selectedLocale === locale.name"
-            (click)="selectLocale(locale.name)"
-          >
-            <span class="language-native">{{ locale.nativeName }}</span>
-            <span class="language-english">{{ locale.name }}</span>
-          </div>
-        }
-      </div>
-    }
+      @if (isOpen) {
+        <div class="language-dropdown" role="listbox" [attr.aria-label]="'common.language' | translate">
+          @for (locale of availableLocales; track locale.code) {
+            <button
+              class="language-option"
+              type="button"
+              role="option"
+              [attr.aria-selected]="selectedLocaleCode === locale.code"
+              (click)="selectLocale(locale.code)"
+            >
+              <span class="language-native">{{ locale.nativeName }}</span>
+              <span class="language-english">{{ locale.englishName }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
   `,
   styles: [
     `
+      :host { display: inline-flex; position: relative; }
+      .language-picker { position: relative; }
       .language-selector {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 6px;
-        padding: 6px 12px;
+        min-width: 54px;
+        height: 34px;
+        padding: 0 10px;
         border: 1px solid var(--line);
         border-radius: 20px;
         background: var(--surface);
         color: var(--ink);
+        font: inherit;
         font-size: 10px;
-        font-weight: 600;
+        font-weight: 700;
         text-transform: uppercase;
         cursor: pointer;
         transition: border-color 0.2s;
-        height: 28px;
       }
-      .language-selector:hover {
-        border-color: var(--red);
-      }
-      .language-selector:focus-visible {
+      .language-selector:hover { border-color: var(--red); }
+      .language-selector:focus-visible,
+      .language-option:focus-visible {
         outline: 2px solid var(--red);
         outline-offset: 2px;
       }
-      .selector-arrow {
-        transition: transform 0.2s;
-        margin-left: 4px;
-        font-size: 8px;
-      }
+      .selector-arrow { margin-left: 2px; font-size: 8px; }
       .language-dropdown {
         position: absolute;
-        top: 100%;
-        left: 0;
-        margin-top: 8px;
-        min-width: 180px;
+        top: calc(100% + 8px);
+        right: 0;
+        min-width: 190px;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: var(--surface);
-        padding: 8px 0;
+        padding: 6px 0;
         box-shadow: var(--shadow);
         z-index: 100;
-        font-size: 11px;
-        list-style: none;
-        margin: 0;
       }
       .language-option {
-        padding: 6px 14px;
+        width: 100%;
+        padding: 8px 12px;
+        border: 0;
+        background: transparent;
         color: var(--ink);
         cursor: pointer;
-        transition: background 0.15s;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
+        text-align: left;
       }
       .language-option:hover,
-      .language-option[aria-selected="true"] {
-        background: var(--red-soft);
-        color: var(--red);
-      }
-      .language-native {
-        font-weight: 600;
-        color: var(--ink);
-        min-width: 80px;
-      }
-      .language-english {
-        color: var(--ink-soft);
-        font-size: 9px;
-        text-transform: none;
-      }
+      .language-option[aria-selected="true"] { background: var(--red-soft); }
+      .language-native { min-width: 92px; font-size: 12px; font-weight: 600; }
+      .language-english { color: var(--ink-soft); font-size: 10px; }
     `,
   ],
 })
-export class LanguageSelectorComponent implements OnInit {
-  private router = inject(Router);
+export class LanguageSelectorComponent {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly translation = inject(TranslationService);
+
   isOpen = false;
-  selectedLocale = 'en';
-  availableLocales = [
-    { name: 'English', nativeName: 'English' },
-    { name: '简体中文', nativeName: '简体中文' },
-    { name: '日本語', nativeName: '日本語' },
-    { name: 'हिन्दी', nativeName: 'हिन्दी' },
-    { name: 'Bahasa Indonesia', nativeName: 'Bahasa Indonesia' },
-    { name: 'Español', nativeName: 'Español' },
-    { name: 'Русский', nativeName: 'Русский' },
+  selectedLocaleCode = this.translation.getLocale();
+
+  readonly availableLocales: LocaleOption[] = [
+    { code: 'en', shortName: 'EN', nativeName: 'English', englishName: 'English' },
+    { code: 'zh-CN', shortName: '中文', nativeName: '简体中文', englishName: 'Chinese (Simplified)' },
+    { code: 'ja', shortName: '日本語', nativeName: '日本語', englishName: 'Japanese' },
+    { code: 'hi', shortName: 'हिं', nativeName: 'हिन्दी', englishName: 'Hindi' },
+    { code: 'id', shortName: 'ID', nativeName: 'Bahasa Indonesia', englishName: 'Indonesian' },
+    { code: 'es', shortName: 'ES', nativeName: 'Español', englishName: 'Spanish' },
+    { code: 'ru', shortName: 'RU', nativeName: 'Русский', englishName: 'Russian' },
   ];
 
-  ngOnInit(): void {
-    const currentUrl: string = this.router.url;
-    const startSegment = currentUrl.startsWith('/') ? currentUrl.slice(1) : currentUrl;
-    const segments = startSegment.split('/').filter(
-      (s: string) => s.length > 0
-    );
-    if (segments.length > 0) {
-      this.selectedLocale = segments[0];
-    }
+  get selectedLocale(): LocaleOption {
+    return this.availableLocales.find((locale) => locale.code === this.selectedLocaleCode)
+      ?? this.availableLocales[0];
   }
 
   toggle(): void {
     this.isOpen = !this.isOpen;
   }
 
-  selectLocale(locale: string): void {
-    this.selectedLocale = locale;
+  selectLocale(localeCode: string): void {
+    this.translation.switchLocale(localeCode);
+    this.selectedLocaleCode = localeCode;
     this.isOpen = false;
-    const currentUrl: string = this.router.url;
-    const startSegment = currentUrl.startsWith('/') ? currentUrl.slice(1) : currentUrl;
-    const segments = startSegment.split('/').filter(
-      (s: string) => s.length > 0
-    );
-    const remainingPath = segments.length > 1 ? segments.slice(1).join('/') : '';
-    this.router.navigate([`/${locale}`, remainingPath]);
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeOnOutsideClick(event: MouseEvent): void {
+    if (!this.elementRef.nativeElement.contains(event.target as Node)) {
+      this.isOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void {
+    this.isOpen = false;
   }
 }

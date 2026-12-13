@@ -89,4 +89,16 @@
   "enterprise": "企业版",
   "signup": "注册",
   "signin": "登录",
+  "manage": "管理",
+  "learner_plan": "学习计划",
+  "plan_description": "完整的 HSK 课程，每月可参加三次模拟考试。",
+  "view_plans": "查看方案",
+  "see_plans": "查看方案",
+  "foundations": "基础",
+  "exploring_guest": "正在以访客身份浏览",
+  "sign_in_to_save": "登录以保存学习进度",
+  "guest": "访客",
+  "save_progress": "保存进度",
+  "open": "打开",
+  "days": "天"
 }

@@ -7,5 +7,5 @@
   "sign_in": "登录",
   "create_account": "创建账户",
   "copyright": "© 2026 Mandarin Academy. 一个全栈演示平台。",
-  "demo_audio": "演示音频使用浏览器语音。生产环境中请替换为授权的 native 录音。",
+  "demo_audio": "演示音频使用浏览器语音。生产环境中请替换为授权的 native 录音。"
 }

@@ -3,87 +3,90 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { TranslationService } from '../../core/translation.service';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
+import { LanguageSelectorComponent } from '../../shared/language-selector.component';
 import { LogoComponent } from '../../shared/logo.component';
+import { TranslatePipe } from '../../shared/translate.pipe';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, LogoComponent],
+  imports: [FormsModule, RouterLink, IconComponent, LanguageSelectorComponent, LogoComponent, TranslatePipe],
   template: `
     <div class="auth-page">
       <section class="auth-main">
         <div class="auth-top">
           <a routerLink="/" class="brand"><app-logo /></a>
-          <span class="muted text-xs">New here? <a routerLink="/register">Create an account</a></span>
+          <span class="muted text-xs"><app-language-selector /> {{ 'authentication.new_here' | translate }} <a routerLink="/register">{{ 'authentication.register' | translate }}</a></span>
         </div>
 
         <div class="auth-box fade-up">
-          <p class="eyebrow">Welcome back</p>
-          <h1>Continue your<br /><span class="serif red">Chinese journey.</span></h1>
-          <p class="auth-lead">Sign in only when you want to save your progress, review schedule, and exam results. You can explore every academy without an account.</p>
+          <p class="eyebrow">{{ 'authentication.welcome_back' | translate }}</p>
+          <h1>{{ 'authentication.continue_your_chinese_journey' | translate }}</h1>
+          <p class="auth-lead">{{ 'authentication.login_intro' | translate }}</p>
 
           <form (submit)="submit($event)" class="auth-form">
             @if (error()) {
               <div class="form-alert"><app-icon name="alert" [size]="16" /> {{ error() }}</div>
             }
             <label class="field">
-              <span class="label">Email address</span>
+              <span class="label">{{ 'authentication.email_address' | translate }}</span>
               <input class="input" type="email" [(ngModel)]="email" name="email" placeholder="you@example.com" required autocomplete="email" />
             </label>
             <label class="field">
-              <span class="label">Password</span>
+              <span class="label">{{ 'authentication.password' | translate }}</span>
               <span class="password-wrap">
                 <input
                   class="input"
                   [type]="showPassword() ? 'text' : 'password'"
                   [(ngModel)]="password"
                   name="password"
-                  placeholder="Your password"
+                  [placeholder]="'authentication.password_placeholder' | translate"
                   required
                   autocomplete="current-password"
                 />
-                <button type="button" class="eye" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                <button type="button" class="eye" (click)="showPassword.set(!showPassword())" [attr.aria-label]="(showPassword() ? 'authentication.hide_password' : 'authentication.show_password') | translate">
                   <app-icon [name]="showPassword() ? 'eye' : 'lock'" [size]="16" />
                 </button>
               </span>
             </label>
             <div class="row-between">
-              <label class="checkbox"><input type="checkbox" [(ngModel)]="remember" name="remember" /> Keep me signed in</label>
-              <span class="text-xs muted">JWT session · 7 days</span>
+              <label class="checkbox"><input type="checkbox" [(ngModel)]="remember" name="remember" /> {{ 'authentication.keep_me_signed_in' | translate }}</label>
+              <span class="text-xs muted">{{ 'authentication.jwt_session' | translate }}</span>
             </div>
             <button class="btn btn-primary btn-lg w-full" type="submit" [disabled]="loading()">
-              @if (loading()) { <span class="spinner"></span> Signing in… } @else { Sign in <app-icon name="arrow-right" [size]="15" /> }
+              @if (loading()) { <span class="spinner"></span> {{ 'authentication.signing_in' | translate }} } @else { {{ 'authentication.sign_in_button' | translate }} <app-icon name="arrow-right" [size]="15" /> }
             </button>
           </form>
 
           <a class="guest-continue" routerLink="/courses">
             <span><app-icon name="compass" [size]="16" /></span>
-            <div><strong>Continue without an account</strong><span>Explore courses, exercises, exams, and the AI tutor as a guest.</span></div>
+            <div><strong>{{ 'authentication.continue_without_account' | translate }}</strong><span>{{ 'authentication.explore_courses' | translate }}</span></div>
             <app-icon name="arrow-right" [size]="14" />
           </a>
 
-          <p class="legal">By signing in, you agree to the academy's acceptable use policy. Sample content is for demonstration and requires academic review before publication.</p>
+          <p class="legal">{{ 'authentication.legal_use_policy' | translate }} {{ 'authentication.sample_content' | translate }}</p>
         </div>
       </section>
 
       <aside class="auth-art">
         <div class="art-grain"></div>
         <div class="art-top">
-          <span class="chip" style="background:rgba(255,255,255,.08);color:#d9c8b1;border-color:rgba(255,255,255,.12)">Curriculum-first</span>
+          <span class="chip" style="background:rgba(255,255,255,.08);color:#d9c8b1;border-color:rgba(255,255,255,.12)">{{ 'home.hero_eyebrow' | translate }}</span>
           <span class="art-coord">31.2304° N · 121.4737° E</span>
         </div>
         <div class="art-center">
           <span class="art-hanzi hanzi">学</span>
           <p class="hanzi">学而时习之，不亦说乎？</p>
-          <span class="art-translation">To learn and practise what you have learned — is that not a joy?</span>
+          <span class="art-translation">{{ 'authentication.login_quote_translation' | translate }}</span>
           <span class="art-source">— The Analects · 论语</span>
         </div>
         <div class="art-bottom">
-          <div><strong>9</strong><span>HSK levels</span></div>
-          <div><strong>6</strong><span>core skills</span></div>
-          <div><strong>10</strong><span>exam formats</span></div>
+          <div><strong>9</strong><span>{{ 'home.stat_hsk_levels' | translate }}</span></div>
+          <div><strong>6</strong><span>{{ 'home.stat_core_skills' | translate }}</span></div>
+          <div><strong>10</strong><span>{{ 'home.stat_mock_exams' | translate }}</span></div>
         </div>
         <span class="art-seal hanzi">语</span>
       </aside>
@@ -160,6 +163,7 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+  private readonly translation = inject(TranslationService);
 
   email = '';
   password = '';
@@ -171,14 +175,14 @@ export class LoginPage {
   async submit(event: Event): Promise<void> {
     event.preventDefault();
     if (!this.email || !this.password) {
-      this.error.set('Enter your email and password.');
+      this.error.set(this.translation.t('authentication.login_error'));
       return;
     }
     this.loading.set(true);
     this.error.set('');
     try {
       await this.auth.login(this.email.trim(), this.password);
-      this.toast.success('Welcome back. Your learning path is ready.');
+      this.toast.success(this.translation.t('authentication.login_success'));
       const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/dashboard';
       await this.router.navigateByUrl(returnUrl);
     } catch (error) {

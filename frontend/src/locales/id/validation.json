@@ -4,5 +4,5 @@
   "required": "Layar ini wajib diisi",
   "email": "Emel yang tidak valid",
   "pattern": "Tidak sesuai dengan format yang dipohon",
-  "custom": "Sila semak nilai dan cuba lagi",
+  "custom": "Sila semak nilai dan cuba lagi"
 }

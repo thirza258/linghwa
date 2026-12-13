@@ -6,7 +6,9 @@ import { AuthService } from '../../core/auth.service';
 import { ThemeService } from '../../core/theme.service';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { IconComponent } from '../../shared/icon.component';
+import { LanguageSelectorComponent } from '../../shared/language-selector.component';
 import { LogoComponent } from '../../shared/logo.component';
+import { TranslatePipe } from '../../shared/translate.pipe';
 
 interface NavItem {
   label: string;
@@ -31,6 +33,8 @@ interface NavGroup {
     IconComponent,
     LogoComponent,
     AvatarComponent,
+    LanguageSelectorComponent,
+    TranslatePipe,
   ],
   template: `
     <div class="shell">
@@ -42,7 +46,7 @@ interface NavGroup {
         <nav class="nav" aria-label="Main navigation">
           @for (group of groups; track group.label) {
             <div class="nav-group">
-              <span class="nav-label">{{ group.label }}</span>
+              <span class="nav-label">{{ group.label | translate }}</span>
               @for (item of group.items; track item.path) {
                 <a
                   class="nav-link"
@@ -52,7 +56,7 @@ interface NavGroup {
                   (click)="closeMenu()"
                 >
                   <app-icon [name]="item.icon" [size]="17" />
-                  <span>{{ item.label }}</span>
+                  <span>{{ item.label | translate }}</span>
                   @if (item.path === '/vocabulary' && dueCount() > 0) {
                     <span class="count">{{ dueCount() }}</span>
                   }
@@ -63,13 +67,13 @@ interface NavGroup {
 
           @if (auth.isStaff()) {
             <div class="nav-group">
-              <span class="nav-label">Manage</span>
+              <span class="nav-label">{{ 'common.manage' | translate }}</span>
               <a class="nav-link" routerLink="/teacher" routerLinkActive="active" (click)="closeMenu()">
-                <app-icon name="users" [size]="17" /><span>Teacher studio</span>
+                <app-icon name="users" [size]="17" /><span>{{ 'navigation.teacher' | translate }}</span>
               </a>
               @if (auth.isAdmin()) {
                 <a class="nav-link" routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">
-                  <app-icon name="shield" [size]="17" /><span>Admin console</span>
+                  <app-icon name="shield" [size]="17" /><span>{{ 'navigation.admin' | translate }}</span>
                 </a>
               }
             </div>
@@ -79,20 +83,20 @@ interface NavGroup {
         <div class="sidebar-foot">
           <div class="plan">
             <div class="row-between">
-              <span class="plan-name">Learner plan</span>
-              <span class="chip gold">Free</span>
+              <span class="plan-name">{{ 'common.learner_plan' | translate }}</span>
+              <span class="chip gold">{{ 'common.free' | translate }}</span>
             </div>
-            <p>Full HSK curriculum and three mock exams each month.</p>
-            <a [routerLink]="auth.isAuthenticated() ? '/settings' : '/register'" class="plan-link">{{ auth.isAuthenticated() ? 'View plans' : 'See plans' }} <app-icon name="arrow-right" [size]="13" /></a>
+            <p>{{ 'common.plan_description' | translate }}</p>
+            <a [routerLink]="auth.isAuthenticated() ? '/settings' : '/register'" class="plan-link">{{ (auth.isAuthenticated() ? 'common.view_plans' : 'common.see_plans') | translate }} <app-icon name="arrow-right" [size]="13" /></a>
           </div>
           @if (auth.user(); as user) {
             <div class="side-user">
               <app-avatar [name]="user.full_name" [color]="user.avatar_color" [size]="38" />
               <div class="grow">
                 <strong>{{ user.full_name }}</strong>
-                <span>{{ user.profile?.current_level === 0 ? 'Foundations' : 'HSK ' + (user.profile?.current_level ?? 1) }}</span>
+                <span>{{ user.profile?.current_level === 0 ? ('common.foundations' | translate) : 'HSK ' + (user.profile?.current_level ?? 1) }}</span>
               </div>
-              <button class="icon-btn" type="button" (click)="auth.logout()" aria-label="Sign out">
+              <button class="icon-btn" type="button" (click)="auth.logout()" [attr.aria-label]="'common.sign_out' | translate">
                 <app-icon name="logout" [size]="16" />
               </button>
             </div>
@@ -100,8 +104,8 @@ interface NavGroup {
             <div class="side-user guest-side">
               <span class="guest-avatar"><app-icon name="compass" [size]="17" /></span>
               <div class="grow">
-                <strong>Exploring as guest</strong>
-                <span>Sign in to save progress</span>
+                <strong>{{ 'common.exploring_guest' | translate }}</strong>
+                <span>{{ 'common.sign_in_to_save' | translate }}</span>
               </div>
               <a class="icon-btn" routerLink="/login" aria-label="Sign in"><app-icon name="arrow-right" [size]="15" /></a>
             </div>
@@ -124,23 +128,24 @@ interface NavGroup {
             <input
               [(ngModel)]="searchQuery"
               name="globalSearch"
-              placeholder="Search Hanzi, Pinyin, or English…"
+              [placeholder]="'common.search_placeholder' | translate"
               autocomplete="off"
-              aria-label="Search the dictionary"
+              [attr.aria-label]="'common.search' | translate"
             />
             <span class="kbd">/</span>
           </form>
 
           <div class="top-actions">
             @if (auth.isAuthenticated()) {
-              <a class="streak" routerLink="/progress" title="Current streak">
+              <a class="streak" routerLink="/progress" [title]="'dashboard.dash_stat_streak' | translate">
                 <app-icon name="flame" [size]="16" />
                 <strong>{{ auth.user()?.streak_count ?? 0 }}</strong>
-                <span>day streak</span>
+                <span>{{ 'dashboard.dash_stat_streak' | translate }}</span>
               </a>
               <span class="xp"><app-icon name="zap" [size]="15" /> {{ auth.user()?.xp ?? 0 }} XP</span>
             }
-            <button class="icon-btn" type="button" (click)="theme.toggle()" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+            <app-language-selector />
+            <button class="icon-btn" type="button" (click)="theme.toggle()" [attr.aria-label]="(theme.isDark() ? 'common.light_mode' : 'common.dark_mode') | translate">
               <app-icon [name]="theme.isDark() ? 'sun' : 'moon'" [size]="17" />
             </button>
             @if (auth.isAuthenticated()) {
@@ -159,26 +164,26 @@ interface NavGroup {
                     <span>{{ auth.user()?.email }}</span>
                   </div>
                   <a routerLink="/settings" (click)="profileOpen.set(false)">
-                    <app-icon name="settings" [size]="15" /> Account settings
+                    <app-icon name="settings" [size]="15" /> {{ 'navigation.settings' | translate }}
                   </a>
                   <a routerLink="/progress" (click)="profileOpen.set(false)">
-                    <app-icon name="chart" [size]="15" /> My progress
+                    <app-icon name="chart" [size]="15" /> {{ 'navigation.progress' | translate }}
                   </a>
                   @if (auth.isStaff()) {
                     <a routerLink="/teacher" (click)="profileOpen.set(false)">
-                      <app-icon name="users" [size]="15" /> Teacher studio
+                      <app-icon name="users" [size]="15" /> {{ 'navigation.teacher' | translate }}
                     </a>
                   }
                   <button type="button" class="danger" (click)="auth.logout()">
-                    <app-icon name="logout" [size]="15" /> Sign out
+                    <app-icon name="logout" [size]="15" /> {{ 'common.sign_out' | translate }}
                   </button>
                 </div>
               }
             </div>
             } @else {
-              <span class="guest-chip">Guest</span>
-              <a class="guest-login" routerLink="/login">Sign in</a>
-              <a class="btn btn-primary btn-sm guest-cta" routerLink="/register">Save progress</a>
+              <span class="guest-chip">{{ 'common.guest' | translate }}</span>
+              <a class="guest-login" routerLink="/login">{{ 'navigation.sign_in' | translate }}</a>
+              <a class="btn btn-primary btn-sm guest-cta" routerLink="/register">{{ 'common.save_progress' | translate }}</a>
             }
           </div>
         </header>
@@ -188,12 +193,12 @@ interface NavGroup {
         </main>
       </div>
 
-      <nav class="bottom-nav" aria-label="Mobile navigation">
-        <a routerLink="/dashboard" routerLinkActive="active"><app-icon name="home" [size]="19" /><span>Home</span></a>
-        <a routerLink="/paths" routerLinkActive="active"><app-icon name="map" [size]="19" /><span>Paths</span></a>
-        <a routerLink="/vocabulary" routerLinkActive="active"><app-icon name="layers" [size]="19" /><span>Words</span></a>
-        <a routerLink="/exams" routerLinkActive="active"><app-icon name="clipboard" [size]="19" /><span>Exams</span></a>
-        <a routerLink="/tutor" routerLinkActive="active"><app-icon name="sparkles" [size]="19" /><span>Tutor</span></a>
+        <nav class="bottom-nav" aria-label="Mobile navigation">
+        <a routerLink="/dashboard" routerLinkActive="active"><app-icon name="home" [size]="19" /><span>{{ 'navigation.dashboard' | translate }}</span></a>
+        <a routerLink="/paths" routerLinkActive="active"><app-icon name="map" [size]="19" /><span>{{ 'navigation.learning_paths' | translate }}</span></a>
+        <a routerLink="/vocabulary" routerLinkActive="active"><app-icon name="layers" [size]="19" /><span>{{ 'navigation.vocabulary' | translate }}</span></a>
+        <a routerLink="/exams" routerLinkActive="active"><app-icon name="clipboard" [size]="19" /><span>{{ 'navigation.exams' | translate }}</span></a>
+        <a routerLink="/tutor" routerLinkActive="active"><app-icon name="sparkles" [size]="19" /><span>{{ 'navigation.tutor' | translate }}</span></a>
       </nav>
     </div>
   `,
@@ -358,35 +363,35 @@ export class ShellComponent {
 
   readonly groups: NavGroup[] = [
     {
-      label: 'Learn',
+      label: 'navigation.learn',
       items: [
-        { label: 'Dashboard', path: '/dashboard', icon: 'home' },
-        { label: 'Learning paths', path: '/paths', icon: 'map' },
-        { label: 'Courses', path: '/courses', icon: 'book-open' },
+        { label: 'navigation.dashboard', path: '/dashboard', icon: 'home' },
+        { label: 'navigation.learning_paths', path: '/paths', icon: 'map' },
+        { label: 'navigation.courses', path: '/courses', icon: 'book-open' },
       ],
     },
     {
-      label: 'Practice',
+      label: 'navigation.practice',
       items: [
-        { label: 'Vocabulary', path: '/vocabulary', icon: 'layers' },
-        { label: 'Dictionary', path: '/dictionary', icon: 'search' },
-        { label: 'Grammar', path: '/grammar', icon: 'type' },
-        { label: 'Characters', path: '/characters', icon: 'languages' },
-        { label: 'Pronunciation', path: '/pronunciation', icon: 'volume' },
-        { label: 'Listening', path: '/listening', icon: 'headphones' },
-        { label: 'Speaking', path: '/speaking', icon: 'mic' },
-        { label: 'Reading', path: '/reading', icon: 'book' },
-        { label: 'Writing', path: '/writing', icon: 'pen' },
-        { label: 'Translation lab', path: '/translation', icon: 'globe' },
+        { label: 'navigation.vocabulary', path: '/vocabulary', icon: 'layers' },
+        { label: 'navigation.dictionary', path: '/dictionary', icon: 'search' },
+        { label: 'navigation.grammar', path: '/grammar', icon: 'type' },
+        { label: 'navigation.characters', path: '/characters', icon: 'languages' },
+        { label: 'navigation.pronunciation', path: '/pronunciation', icon: 'volume' },
+        { label: 'navigation.listening', path: '/listening', icon: 'headphones' },
+        { label: 'navigation.speaking', path: '/speaking', icon: 'mic' },
+        { label: 'navigation.reading', path: '/reading', icon: 'book' },
+        { label: 'navigation.writing', path: '/writing', icon: 'pen' },
+        { label: 'navigation.translation_lab', path: '/translation', icon: 'globe' },
       ],
     },
     {
-      label: 'Prepare',
+      label: 'navigation.prepare',
       items: [
-        { label: 'Exam lab', path: '/exams', icon: 'clipboard' },
-        { label: 'AI Mandarin tutor', path: '/tutor', icon: 'sparkles' },
-        { label: 'My progress', path: '/progress', icon: 'chart' },
-        { label: 'Leaderboard', path: '/leaderboard', icon: 'trophy' },
+        { label: 'navigation.exams', path: '/exams', icon: 'clipboard' },
+        { label: 'navigation.tutor', path: '/tutor', icon: 'sparkles' },
+        { label: 'navigation.progress', path: '/progress', icon: 'chart' },
+        { label: 'navigation.leaderboard', path: '/leaderboard', icon: 'trophy' },
       ],
     },
   ];

@@ -12,5 +12,5 @@
   "retry": "Reintentar",
   "undo": "Deshacer",
   "message_sent": "Mensaje enviado",
-  "message_failed": "Falló el envío del mensaje",
+  "message_failed": "Falló el envío del mensaje"
 }

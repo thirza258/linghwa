@@ -1,14 +1,16 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
+import { LanguageSelectorComponent } from '../shared/language-selector.component';
 import { LogoComponent } from '../shared/logo.component';
 
 @Component({
   selector: 'app-not-found',
   standalone: true,
-  imports: [RouterLink, IconComponent, LogoComponent],
+  imports: [RouterLink, IconComponent, LanguageSelectorComponent, LogoComponent],
   template: `
     <div class="not-found">
+      <app-language-selector />
       <a routerLink="/" class="brand"><app-logo /></a>
       <div class="seal hanzi">迷</div>
       <p class="eyebrow">404 · Page not found</p>
@@ -24,6 +26,7 @@ import { LogoComponent } from '../shared/logo.component';
   styles: [
     `
       .not-found { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; position: relative; }
+      app-language-selector { position: absolute; top: 24px; right: 28px; }
       .brand { position: absolute; top: 24px; left: 28px; text-decoration: none; }
       .seal { width: 58px; height: 58px; display: grid; place-items: center; border: 1px solid var(--red); color: var(--red); border-radius: 10px; font-size: 31px; transform: rotate(-3deg); margin-bottom: 20px; }
       .not-found h1 { font-size: clamp(39px, 6vw, 68px); font-weight: 500; letter-spacing: -.05em; margin: 8px 0 13px; line-height: 1.02; }
