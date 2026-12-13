@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import re
 from datetime import date, datetime, timedelta, timezone
 from difflib import SequenceMatcher
@@ -21,6 +22,113 @@ from .models import (
     UserAchievement,
     VocabularyReview,
 )
+
+DEFAULT_OPENROUTER_FREE_MODELS = (
+    "openrouter/free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "cohere/north-mini-code:free",
+    "liquid/lfm-3-1.7b:free",
+    "inclusionai/ling-3.2-flash:free",
+    "dots-studio/dots-3-note-preview:free",
+)
+
+
+def _openrouter_model_candidates() -> list[str]:
+    configured = [
+        model.strip()
+        for model in settings.openrouter_free_models.split(",")
+        if model.strip()
+    ] or list(DEFAULT_OPENROUTER_FREE_MODELS)
+    configured = [
+        model for model in configured
+        if model == "openrouter/free" or model.endswith(":free")
+    ]
+    if not configured:
+        configured = ["openrouter/free"]
+
+    if not settings.openrouter_shuffle_free_models:
+        return [settings.openrouter_model.strip() or "openrouter/free"]
+
+    random.shuffle(configured)
+    return configured[:max(1, settings.openrouter_max_model_attempts)]
+
+
+def _clean_model_json(content: str) -> dict[str, Any]:
+    cleaned = content.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    parsed = json.loads(cleaned)
+    if not isinstance(parsed, dict):
+        raise ValueError("AI response must be a JSON object")
+    return parsed
+
+
+async def _request_model_json(
+    messages: list[dict[str, str]], temperature: float
+) -> tuple[dict[str, Any], str]:
+    use_openrouter = bool(settings.openrouter_api_key.strip())
+    if use_openrouter:
+        api_key = settings.openrouter_api_key.strip()
+        base_url = settings.openrouter_base_url
+        models = _openrouter_model_candidates()
+    else:
+        api_key = settings.openai_api_key.strip()
+        base_url = settings.openai_base_url
+        models = [settings.openai_model]
+
+    if not api_key:
+        raise RuntimeError("No model provider API key is configured")
+
+    headers = {"Authorization": f"Bearer {api_key}"}
+    if use_openrouter:
+        headers.update({
+            "HTTP-Referer": "https://linghwa.nevatal.id",
+            "X-Title": "Linghwa Mandarin Academy",
+        })
+
+    last_error: Exception | None = None
+    async with httpx.AsyncClient(timeout=60) as client:
+        for model in models:
+            payload: dict[str, Any] = {
+                "model": model,
+                "messages": messages,
+                "temperature": temperature,
+                "response_format": {"type": "json_object"},
+            }
+            try:
+                response = await client.post(
+                    f"{base_url.rstrip('/')}/chat/completions",
+                    headers=headers,
+                    json=payload,
+                )
+                if response.status_code == 400 and "response_format" in response.text.lower():
+                    payload.pop("response_format", None)
+                    response = await client.post(
+                        f"{base_url.rstrip('/')}/chat/completions",
+                        headers=headers,
+                        json=payload,
+                    )
+                response.raise_for_status()
+                content = response.json()["choices"][0]["message"]["content"]
+                if not isinstance(content, str):
+                    raise ValueError("AI response content was not text")
+                return _clean_model_json(content), model
+            except Exception as exc:
+                last_error = exc
+
+    if last_error:
+        raise last_error
+    raise RuntimeError("No model candidates are configured")
 
 
 def utcnow() -> datetime:
@@ -263,7 +371,7 @@ def local_tutor_reply(message: str, level: int, mode: str) -> tuple[str, dict[st
         reply = (
             f"Let's practise at HSK {level}. Try answering in Chinese: 你好！你今天想学习什么？"
             "\n\n(Hello! What would you like to study today?)"
-            "\n\n**Coach note:** The local demo tutor is active. Add an `OPENAI_API_KEY` in the backend `.env` to enable full model-backed feedback."
+            "\n\n**Coach note:** The local demo tutor is active. Add an `OPENROUTER_API_KEY` in the backend `.env` to enable shuffled free-model feedback."
         )
         feedback["next_step"] = "Write one Chinese sentence introducing yourself."
         return reply, feedback
@@ -315,33 +423,18 @@ def local_tutor_reply(message: str, level: int, mode: str) -> tuple[str, dict[st
 
 
 async def ai_chat(messages: list[dict[str, str]], level: int, mode: str, learner_context: str = "") -> tuple[str, dict[str, Any], str]:
-    if not settings.openai_api_key:
+    if not settings.configured_ai_api_key:
         latest = messages[-1]["content"] if messages else ""
         reply, feedback = local_tutor_reply(latest, level, mode)
         return reply, feedback, "local-coach"
 
-    payload = {
-        "model": settings.openai_model,
-        "messages": [{"role": "system", "content": _system_prompt(level, mode, learner_context)}]
-        + [{"role": m["role"], "content": m["content"]} for m in messages[-16:]],
-        "temperature": 0.6,
-        "response_format": {"type": "json_object"},
-    }
     try:
-        async with httpx.AsyncClient(timeout=60) as client:
-            res = await client.post(
-                f"{settings.openai_base_url.rstrip('/')}/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                json=payload,
-            )
-            res.raise_for_status()
-            content = res.json()["choices"][0]["message"]["content"]
-            parsed = json.loads(content)
-            return (
-                str(parsed.get("reply", content)),
-                parsed.get("feedback") or {},
-                settings.openai_model,
-            )
+        parsed, model = await _request_model_json(
+            [{"role": "system", "content": _system_prompt(level, mode, learner_context)}]
+            + [{"role": m["role"], "content": m["content"]} for m in messages[-16:]],
+            temperature=0.6,
+        )
+        return str(parsed.get("reply", "")), parsed.get("feedback") or {}, model
     except Exception:
         latest = messages[-1]["content"] if messages else ""
         reply, feedback = local_tutor_reply(latest, level, mode)
@@ -351,7 +444,7 @@ async def ai_chat(messages: list[dict[str, str]], level: int, mode: str, learner
 
 async def evaluate_writing(prompt: str, content: str, level: int) -> tuple[float, dict[str, Any], str]:
     local_feedback = heuristic_writing_feedback(prompt, content, level)
-    if not settings.openai_api_key:
+    if not settings.configured_ai_api_key:
         return local_feedback[0], local_feedback[1], "local-heuristic"
 
     system = (
@@ -363,21 +456,12 @@ async def evaluate_writing(prompt: str, content: str, level: int) -> tuple[float
     )
     user = f"HSK level: {level}\nPrompt: {prompt}\nSubmission:\n{content}"
     try:
-        async with httpx.AsyncClient(timeout=60) as client:
-            res = await client.post(
-                f"{settings.openai_base_url.rstrip('/')}/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                json={
-                    "model": settings.openai_model,
-                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                    "temperature": 0.2,
-                    "response_format": {"type": "json_object"},
-                },
-            )
-            res.raise_for_status()
-            parsed = json.loads(res.json()["choices"][0]["message"]["content"])
-            score = float(parsed.get("score", 0))
-            return max(0.0, min(100.0, score)), parsed, settings.openai_model
+        parsed, model = await _request_model_json(
+            [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            temperature=0.2,
+        )
+        score = float(parsed.get("score", 0))
+        return max(0.0, min(100.0, score)), parsed, model
     except Exception:
         score, feedback = local_feedback
         feedback["provider_error"] = "AI provider unavailable; deterministic rubric used."

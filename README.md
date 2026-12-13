@@ -150,15 +150,17 @@ SITE_URL=https://linghwa.nevatal.id docker compose build frontend
 
 ## AI provider
 
-The AI tutor and writing evaluator work out of the box with a deterministic local coach/heuristic so the demo never requires a paid key. To enable model-backed responses, set these in the environment or root `.env`:
+The AI tutor and writing evaluator work out of the box with a deterministic local coach/heuristic. To enable OpenRouter, set these in the environment or root `.env`:
 
 ```env
-OPENAI_API_KEY=...
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4o-mini
+OPENROUTER_API_KEY=...
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_MODEL=
+OPENROUTER_SHUFFLE_FREE_MODELS=true
+OPENROUTER_MAX_MODEL_ATTEMPTS=3
 ```
 
-Any OpenAI-compatible chat-completions endpoint can be used. Requests are capped to the last 16 turns. AI output is supplementary; it is not presented as reviewed official curriculum. Production requires moderation, prompt/version logging, cost controls, and human review.
+With free-model shuffling enabled, the backend randomizes the configured free-model pool and tries up to `OPENROUTER_MAX_MODEL_ATTEMPTS` models per request. Set `OPENROUTER_FREE_MODELS` to override the pool. When shuffling is disabled, `OPENROUTER_MODEL` selects the fixed model. Legacy `OPENAI_*` settings remain available as a fallback when no OpenRouter key is set. Requests are capped to the last 16 turns. AI output is supplementary; it is not presented as reviewed official curriculum. Production requires moderation, prompt/version logging, cost controls, and human review.
 
 ## Tests
 

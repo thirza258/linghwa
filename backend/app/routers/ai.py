@@ -31,10 +31,19 @@ def _conversation_summary(conversation: AIConversation) -> dict:
 
 @router.get("/status")
 def tutor_status():
+    has_model_key = bool(settings.configured_ai_api_key)
+    if settings.openrouter_api_key.strip():
+        model = (
+            "shuffled free models"
+            if settings.openrouter_shuffle_free_models
+            else settings.openrouter_model.strip() or "openrouter/free"
+        )
+    else:
+        model = settings.openai_model if settings.openai_api_key.strip() else None
     return {
-        "provider": "configured model" if settings.openai_api_key else "local-coach",
-        "model": settings.openai_model if settings.openai_api_key else None,
-        "cost_control": "Set OPENAI_API_KEY to enable model-backed feedback. Requests are capped to the last 16 turns.",
+        "provider": settings.configured_ai_provider,
+        "model": model if has_model_key else None,
+        "cost_control": "Set OPENROUTER_API_KEY to enable shuffled free models. Requests are capped to the last 16 turns.",
         "disclaimer": "AI feedback is supplementary. Official course content is reviewed separately before publication.",
     }
 
