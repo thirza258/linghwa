@@ -1,0 +1,8 @@
+{
+  "minlength": "最少长度{{min}}个字符",
+  "maxlength": "最多长度{{max}}个字符",
+  "required": "此字段为必填",
+  "email": "请输入有效的电子邮件地址",
+  "pattern": "不匹配所需格式",
+  "custom": "请检查值并重试",
+}

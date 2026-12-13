@@ -1,0 +1,13 @@
+{
+  "blog": "Блог",
+  "no_posts": "Постов не найдено",
+  "read_more": "Подробнее",
+  "older_posts": "older posts",
+  "newer_posts": "newer posts",
+  "published": "Опубликовано",
+  "draft": "Черновик",
+  "tags": "Теги",
+  "category": "Категория",
+  "by_author": "автор {{author}}",
+  "no_category": "Без категории",
+}

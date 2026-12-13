@@ -1,0 +1,13 @@
+{
+  "blog": "ブログ",
+  "no_posts": "投稿が見つかりません",
+  "read_more": "続きを読む",
+  "older_posts": "older posts",
+  "newer_posts": "newer posts",
+  "published": "公開",
+  "draft": "下書き",
+  "tags": "タグ",
+  "category": "カテゴリ",
+  "by_author": "{{author}}によって",
+  "no_category": "カテゴリなし",
+}

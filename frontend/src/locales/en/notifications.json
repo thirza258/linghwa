@@ -1,0 +1,16 @@
+{
+  "success": "Success",
+  "error": "Error",
+  "warning": "Warning",
+  "info": "Information",
+  "loading": "Loading",
+  "loaded": "Loaded",
+  "connected": "Connected",
+  "disconnected": "Disconnected",
+  "sent": "Sent",
+  "failed": "Failed",
+  "retry": "Retry",
+  "undo": "Undo",
+  "message_sent": "Message sent",
+  "message_failed": "Message failed to send",
+}

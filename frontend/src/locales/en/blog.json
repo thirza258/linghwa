@@ -1,0 +1,13 @@
+{
+  "blog": "Blog",
+  "no_posts": "No posts found",
+  "read_more": "Read more",
+  "older_posts": "Older posts",
+  "newer_posts": "Newer posts",
+  "published": "Published",
+  "draft": "Draft",
+  "tags": "Tags",
+  "category": "Category",
+  "by_author": "by {{author}}",
+  "no_category": "No category",
+}

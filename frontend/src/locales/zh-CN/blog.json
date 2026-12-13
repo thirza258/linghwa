@@ -1,0 +1,13 @@
+{
+  "blog": "博客",
+  "no_posts": "未找到文章",
+  "read_more": "阅读更多",
+  "older_posts": " older posts",
+  "newer_posts": " newer posts",
+  "published": "已发布",
+  "draft": "草稿",
+  "tags": "标签",
+  "category": "分类",
+  "by_author": "由 {{author}} 撰写",
+  "no_category": "无分类",
+}

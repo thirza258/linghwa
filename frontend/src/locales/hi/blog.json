@@ -1,0 +1,13 @@
+{
+  "blog": "ब्लॉग",
+  "no_posts": "पोस्ट नहीं मिले",
+  "read_more": "और पढ़ें",
+  "older_posts": "older posts",
+  "newer_posts": "newer posts",
+  "published": "प्रकाशित",
+  "draft": "ड्राफ्ट",
+  "tags": "टैग",
+  "category": "श्रेणी",
+  "by_author": "{{author}} द्वारा",
+  "no_category": "कोई श्रेणी नहीं",
+}

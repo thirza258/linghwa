@@ -1,0 +1,10 @@
+{
+  "not_found": "No encontrado",
+  "404": "Esta página no existe.",
+  "500": "Error interno del servidor. Por favor, inténtalo de nuevo más tarde.",
+  "unauthorized": "No autorizado. Por favor, inicia sesión.",
+  "forbidden": "Prohibido. No tienes permiso.",
+  "timeout": "Session timed out. Por favor, inicia sesión nuevamente.",
+  "api_unreachable": "The API is unreachable. Is the server running?",
+  "something_went_wrong": "Something went wrong.",
+}

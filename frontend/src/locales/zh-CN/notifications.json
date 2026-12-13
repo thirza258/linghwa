@@ -1,0 +1,16 @@
+{
+  "success": "成功",
+  "error": "错误",
+  "warning": "警告",
+  "info": "信息",
+  "loading": "加载中",
+  "loaded": "已加载",
+  "connected": "已连接",
+  "disconnected": "已断开连接",
+  "sent": "已发送",
+  "failed": "发送失败",
+  "retry": "重试",
+  "undo": "撤销",
+  "message_sent": "消息已发送",
+  "message_failed": "消息发送失败",
+}

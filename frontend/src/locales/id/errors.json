@@ -1,0 +1,10 @@
+{
+  "not_found": "Temukan",
+  "404": "Halaman tidak dijumpai.",
+  "500": "Ralat dalamapaserven. Sila cuba lagi kemudian.",
+  "unauthorized": "Pengotorak tidak berizin. Sila log in.",
+  "forbidden": "Dilarang. Anda tidak berhak.",
+  "timeout": "Tempoh tempoh tamat. Sila log in lagi.",
+  "api_unreachable": "API tidak boleh dijangkiti. Sila pastikan sekurur máy hosting berjalan.",
+  "something_went_wrong": "Segalanya gagal. Sila cuba lagi.",
+}

@@ -1,0 +1,13 @@
+{
+  "blog": "Blog",
+  "no_posts": "Tidak ada entry",
+  "read_more": "Baca lebih lanjut",
+  "older_posts": "older posts",
+  "newer_posts": "newer posts",
+  "published": "Diterbitkan",
+  "draft": "Draft",
+  "tags": "Tag",
+  "category": "Kategori",
+  "by_author": "oleh {{author}}",
+  "no_category": "Kategori tidak ada",
+}

@@ -1,0 +1,8 @@
+{
+  "minlength": "Longitud mínima {{min}} caracteres",
+  "maxlength": "Longitud máxima {{max}} caracteres",
+  "required": "Este campo es obligatorio",
+  "email": "Introduzca una dirección de email válida",
+  "pattern": "No coincide con el patrón requerido",
+  "custom": "Por favor, compruebe el valor e inténtalo de nuevo",
+}
