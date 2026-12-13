@@ -1,10 +1,14 @@
 {
-  "title": "Mandarin Academy — Español",
-  "description": "Aprende inteligencia artificial a través de cursos prácticos e proyectos interactivos.",
-  "about_title": "Acerca de Mandarin Academy",
-  "about_description": "Ecosistema Mandarin de primero plan de estudios.",
-  "courses_title": "Cursos - Mandarin Academy",
-  "courses_description": "Encuentra el curso adecuado para tu viaje de aprendizaje de Mandarin.",
-  "dashboard_title": "Panel de control - Mandarin Academy",
-  "dashboard_description": "Panel de aprendizaje personal y seguimiento de progreso."
+  "title": "Aprende chino mandarín en línea | HSK 1–9 | Mandarin Academy",
+  "description": "Estudia chino mandarín con cursos estructurados para HSK 1–9, práctica de caracteres, pronunciación y comprensión auditiva, simulacros y tutoría con IA.",
+  "about_title": "Acerca de Mandarin Academy | Aprende chino",
+  "about_description": "Una plataforma estructurada para aprender chino mandarín, preparar el HSK y practicar caracteres, pronunciación y comprensión auditiva.",
+  "courses_title": "Cursos de chino mandarín | HSK 1–9 | Mandarin Academy",
+  "courses_description": "Explora cursos de chino mandarín para HSK 1–9, con lecciones guiadas, vocabulario, gramática y práctica.",
+  "dashboard_title": "Panel de aprendizaje | Mandarin Academy",
+  "dashboard_description": "Consulta tus cursos de chino mandarín, tu racha de estudio, tu preparación para el HSK y tu progreso.",
+  "login_title": "Inicia sesión | Mandarin Academy",
+  "login_description": "Accede para continuar tus lecciones de chino mandarín, revisar tu progreso y practicar para los exámenes HSK.",
+  "register_title": "Crea una cuenta gratis | Mandarin Academy",
+  "register_description": "Crea una cuenta gratis para aprender chino mandarín con lecciones guiadas, práctica de vocabulario y preparación para el HSK."
 }

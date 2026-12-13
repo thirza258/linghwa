@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SeoService } from './core/seo.service';
 import { ToastComponent } from './shared/toast.component';
 
 @Component({
@@ -8,4 +9,8 @@ import { ToastComponent } from './shared/toast.component';
   imports: [RouterOutlet, ToastComponent],
   template: '<router-outlet /><app-toast />',
 })
-export class App {}
+export class App {
+  constructor(seo: SeoService) {
+    seo.start();
+  }
+}

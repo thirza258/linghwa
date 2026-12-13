@@ -1,10 +1,14 @@
 {
-  "title": "Mandarin Academy — Русский",
-  "description": "Учите искусственный интеллект через практические курсы и интерактивные проекты.",
-  "about_title": "О Mandarin Academy",
-  "about_description": "Экосистема Mandarin первого курса.",
-  "courses_title": "Курсы - Mandarin Academy",
-  "courses_description": "Найдите подходящий курс для вашего путешествия по обучению Mandarin.",
-  "dashboard_title": "Дашборд - Mandarin Academy",
-  "dashboard_description": "Персональный дашборд для обучения и отслеживание прогресса."
+  "title": "Китайский язык онлайн | Курсы HSK 1–9 | Mandarin Academy",
+  "description": "Изучайте китайский по программе HSK 1–9: иероглифы, произношение и аудирование, пробные экзамены и ИИ-репетитор.",
+  "about_title": "О Mandarin Academy | Изучение китайского",
+  "about_description": "Системная подготовка к HSK, изучение иероглифов, произношения и аудирования, а также практика экзаменов.",
+  "courses_title": "Курсы китайского языка | HSK 1–9 | Mandarin Academy",
+  "courses_description": "Выберите курс китайского для подготовки к HSK 1–9: уроки, словарный запас, грамматика и практические задания.",
+  "dashboard_title": "Личный кабинет | Mandarin Academy",
+  "dashboard_description": "Следите за курсами китайского, регулярностью занятий, готовностью к HSK и прогрессом.",
+  "login_title": "Войти | Mandarin Academy",
+  "login_description": "Войдите, чтобы продолжить уроки китайского, посмотреть прогресс и подготовиться к экзаменам HSK.",
+  "register_title": "Создать бесплатный аккаунт | Mandarin Academy",
+  "register_description": "Создайте бесплатный аккаунт и начните изучать китайский по урокам, тренировать лексику и готовиться к HSK."
 }

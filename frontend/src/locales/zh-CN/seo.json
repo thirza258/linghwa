@@ -1,10 +1,14 @@
 {
-  "title": "Mandarin Academy — 学习中文，精通考试",
-  "description": "通过实践课程和互动项目学习人工智能。",
-  "about_title": "关于Mandarin Academy",
-  "about_description": "课程首选的汉语学习生态系统。",
-  "courses_title": "课程 - Mandarin Academy",
-  "courses_description": "为您的汉语学习之路寻找合适的课程。",
-  "dashboard_title": "仪表盘 - Mandarin Academy",
-  "dashboard_description": "个人学习仪表盘和进度跟踪。"
+  "title": "在线学习中文 | HSK 1–9课程 | Mandarin Academy",
+  "description": "通过HSK 1–9系统课程学习中文，练习汉字、发音和听力，参加模拟考试，并使用AI中文辅导工具。",
+  "about_title": "关于Mandarin Academy | 在线学习中文",
+  "about_description": "系统学习中文和备考HSK的平台，涵盖汉字、发音、听力与考试练习。",
+  "courses_title": "中文课程 | HSK 1–9 | Mandarin Academy",
+  "courses_description": "探索HSK 1–9中文课程，学习内容包括分步课程、词汇、语法和练习。",
+  "dashboard_title": "学习进度面板 | Mandarin Academy",
+  "dashboard_description": "查看中文课程、连续学习记录、HSK备考情况和学习进度。",
+  "login_title": "登录 | Mandarin Academy",
+  "login_description": "登录后继续学习中文课程、查看进度并练习HSK考试。",
+  "register_title": "免费注册 | Mandarin Academy",
+  "register_description": "免费注册，通过分步课程、词汇练习和HSK备考开始学习中文。"
 }

@@ -1,10 +1,14 @@
 {
-  "title": "Mandarin Academy — Learn Chinese, Master Exams",
-  "description": "Learn artificial intelligence through practical courses and interactive projects.",
-  "about_title": "About Mandarin Academy",
-  "about_description": "A curriculum-first Mandarin learning ecosystem.",
-  "courses_title": "Courses - Mandarin Academy",
-  "courses_description": "Find the right course for your Mandarin learning journey.",
-  "dashboard_title": "Dashboard - Mandarin Academy",
-  "dashboard_description": "Your personal learning dashboard and progress tracking."
+  "title": "Learn Mandarin Chinese Online | HSK 1–9 | Mandarin Academy",
+  "description": "Study Mandarin with structured HSK 1–9 courses, character, pronunciation and listening practice, mock exams, and an AI tutor.",
+  "about_title": "About Mandarin Academy | Learn Mandarin Online",
+  "about_description": "A structured Mandarin learning platform for HSK study, Chinese characters, pronunciation, listening, and exam practice.",
+  "courses_title": "Mandarin Chinese Courses | HSK 1–9 | Mandarin Academy",
+  "courses_description": "Explore structured Mandarin courses for HSK 1–9, with guided lessons, vocabulary, grammar, and practice.",
+  "dashboard_title": "Learner Dashboard | Mandarin Academy",
+  "dashboard_description": "Review your Mandarin courses, study streak, exam readiness, and learning progress.",
+  "login_title": "Sign In | Mandarin Academy",
+  "login_description": "Sign in to continue your Mandarin lessons, review your progress, and practise for HSK exams.",
+  "register_title": "Create a Free Account | Mandarin Academy",
+  "register_description": "Create a free account to start learning Mandarin with guided lessons, vocabulary practice, and HSK preparation."
 }

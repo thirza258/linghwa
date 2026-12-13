@@ -1,32 +1,31 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, Router } from '@angular/router';
+import { CanActivate, ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { TranslationService } from './translation.service';
 
 @Injectable({ providedIn: 'root' })
 export class LocaleGuard implements CanActivate {
   constructor(
-    public translation: TranslationService,
-    private router: Router
+    private readonly translation: TranslationService,
+    private readonly router: Router
   ) {}
 
-  canActivate(route: ActivatedRouteSnapshot): boolean {
-    const url = route.url ? route.url.map((u) => u.path).filter((p) => p).join('/') : '';
-    const localePart = url.split('/')[0];
-    const supportedLocales = this.translation.availableLocales;
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
+    const requestedLocale = route.paramMap.get('locale');
 
-    // If URL doesn't start with a supported locale, redirect to default
-    if (!supportedLocales.includes(localePart as any)) {
-      const currentPath = url.replace(/^\/|\/$/g, '') || '/';
-      this.router.navigate(['/en', currentPath]);
-      return false;
+    if (requestedLocale && this.translation.availableLocales.includes(requestedLocale)) {
+      if (this.translation.getLocale() !== requestedLocale) {
+        this.translation.switchLocale(requestedLocale);
+      }
+      return true;
     }
 
-    // Update locale from URL if it changed
-    const urlLocale = localePart as string;
-    if (urlLocale && this.translation.currentLocale !== urlLocale) {
-      this.translation.switchLocale(urlLocale);
-    }
+    const locale = this.translation.getLocale();
+    const currentUrl = this.router.parseUrl(state.url);
+    const segments = currentUrl.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
 
-    return true;
+    return this.router.createUrlTree([`/${locale}`, ...segments], {
+      queryParams: currentUrl.queryParams,
+      fragment: currentUrl.fragment ?? undefined,
+    });
   }
 }

@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard, staffGuard } from './core/guards';
+import { LocaleGuard } from './core/locale.guard';
 
-export const routes: Routes = [
+const appRoutes: Routes = [
   {
     path: '',
     loadComponent: () => import('./features/landing/landing.page').then((m) => m.LandingPage),
@@ -178,5 +179,18 @@ export const routes: Routes = [
     path: '**',
     loadComponent: () => import('./features/not-found.page').then((m) => m.NotFoundPage),
     title: 'Page not found · Mandarin Academy',
+  },
+];
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [LocaleGuard],
+  },
+  {
+    path: ':locale',
+    canActivate: [LocaleGuard],
+    children: appRoutes,
   },
 ];

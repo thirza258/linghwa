@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin, of, Subject } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 const LOCALES_DIR = '/locales';
@@ -27,6 +27,9 @@ type NamespaceDictionary = Record<string, Record<string, string>>;
 @Injectable({ providedIn: 'root' })
 export class TranslationService {
   currentLocale = 'en';
+
+  readonly localeChanged = new Subject<string>();
+  readonly translationsLoaded = new Subject<string>();
 
   translations: Record<string, NamespaceDictionary> = {};
   readonly availableLocales = ['en', 'zh-CN', 'ja', 'hi', 'id', 'es', 'ru'];
@@ -61,6 +64,7 @@ export class TranslationService {
         NAMESPACES.map((namespace, index) => [namespace, files[index]])
       );
       this.loadedLocales.add(locale);
+      this.translationsLoaded.next(locale);
     });
   }
 
@@ -73,6 +77,7 @@ export class TranslationService {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     }
+    this.localeChanged.next(locale);
   }
 
   getLocale(): string {

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslationService } from '../core/translation.service';
 import { TranslatePipe } from './translate.pipe';
 
@@ -111,6 +112,7 @@ interface LocaleOption {
 export class LanguageSelectorComponent {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly translation = inject(TranslationService);
+  private readonly router = inject(Router);
 
   isOpen = false;
   selectedLocaleCode = this.translation.getLocale();
@@ -135,9 +137,20 @@ export class LanguageSelectorComponent {
   }
 
   selectLocale(localeCode: string): void {
+    if (!this.translation.availableLocales.includes(localeCode)) return;
+
+    const currentUrl = this.router.parseUrl(this.router.url);
+    const segments = currentUrl.root.children['primary']?.segments.map((segment) => segment.path) ?? [];
+    const path = this.translation.availableLocales.includes(segments[0]) ? segments.slice(1) : segments;
+    const localizedUrl = this.router.createUrlTree([`/${localeCode}`, ...path], {
+      queryParams: currentUrl.queryParams,
+      fragment: currentUrl.fragment ?? undefined,
+    });
+
     this.translation.switchLocale(localeCode);
     this.selectedLocaleCode = localeCode;
     this.isOpen = false;
+    void this.router.navigateByUrl(localizedUrl);
   }
 
   @HostListener('document:click', ['$event'])

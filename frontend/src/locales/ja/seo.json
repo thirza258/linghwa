@@ -1,10 +1,14 @@
 {
-  "title": "Mandarin Academy — マンダリンアカデミー",
-  "description": "実践的なコースとインタラクティブプロジェクトを通じて人工知能を学びましょう。",
-  "about_title": "Mandarin Academyについて",
-  "about_description": "カリキュラム先行のマンダリンエコシステム。",
-  "courses_title": "コース - Mandarin Academy",
-  "courses_description": "マンドリン学習の旅に適したコースを見つけてください。",
-  "dashboard_title": "ダッシュボード - Mandarin Academy",
-  "dashboard_description": "パーソナル学習ダッシュボードと進度追跡。"
+  "title": "オンラインで中国語を学ぶ | HSK 1〜9対策 | Mandarin Academy",
+  "description": "HSK 1〜9の体系的なコースで中国語を学習。漢字・発音・リスニングの練習、模擬試験、AIチューターを利用できます。",
+  "about_title": "Mandarin Academyについて | 中国語学習",
+  "about_description": "HSK対策をはじめ、漢字、発音、リスニング、試験演習まで学べる中国語学習プラットフォームです。",
+  "courses_title": "中国語講座 | HSK 1〜9対策 | Mandarin Academy",
+  "courses_description": "HSK 1〜9に対応した中国語講座を紹介。段階的なレッスン、語彙、文法、練習問題に取り組めます。",
+  "dashboard_title": "学習ダッシュボード | Mandarin Academy",
+  "dashboard_description": "中国語のコース、学習日数、HSKの準備状況、学習の進捗を確認できます。",
+  "login_title": "ログイン | Mandarin Academy",
+  "login_description": "ログインして中国語のレッスンを続け、学習の進捗を確認し、HSK試験の練習をしましょう。",
+  "register_title": "無料アカウントを作成 | Mandarin Academy",
+  "register_description": "無料アカウントを作成して、段階的なレッスンや語彙練習、HSK対策で中国語学習を始めましょう。"
 }

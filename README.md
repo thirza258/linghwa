@@ -138,11 +138,13 @@ The frontend ships static discovery assets at the site root:
 | File | Purpose |
 |---|---|
 | `/robots.txt` | Crawl policy and sitemap location. Authenticated app routes and API/uploads are excluded. |
-| `/sitemap.xml` | Public landing, login, and registration URLs. |
+| `/sitemap.xml` | Localized landing, login, and registration URLs with language alternates. |
 | `/llms.txt` | Human/agent-readable site summary and capability index. |
 | `/agent.js` | Lightweight public agent manifest exposed as `window.MandarinAcademyAgent`; not a formal standard. |
 
 `SITE_URL` is applied during the frontend build by `scripts/prepare-seo.mjs`, so production URLs are generated correctly. The Docker build accepts the same value as a build argument:
+
+Public pages use locale-prefixed URLs such as `/en/`, `/es/`, and `/zh-CN/`. Each locale has its own title, description, canonical URL, Open Graph metadata, and `hreflang` links. The language picker keeps the current page when changing locales.
 
 ```bash
 SITE_URL=https://linghwa.nevatal.id docker compose build frontend

@@ -35,7 +35,7 @@ test('discovery assets are served', async ({ request }) => {
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   expect(sitemap.headers()['content-type']).toMatch(/xml/);
-  expect(await sitemap.text()).toContain('<loc>https://linghwa.nevatal.id/</loc>');
+  expect(await sitemap.text()).toContain('<loc>https://linghwa.nevatal.id/en/</loc>');
 
   const agent = await request.get('/agent.js');
   expect(agent.status()).toBe(200);

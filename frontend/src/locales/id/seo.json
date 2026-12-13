@@ -1,10 +1,14 @@
 {
-  "title": "Mandarin Academy — Bahasa Indonesia",
-  "description": "Pelajari kecerdasan buatan melalui kursus praktikal dan proyek interaktif.",
-  "about_title": "Tentang Mandarin Academy",
-  "about_description": "Kurikulum-first Mandarin ecosystem.",
-  "courses_title": "Kursus - Mandarin Academy",
-  "courses_description": "Cari kursus yang sesuai untuk perjalanan pembelajaran Mandarin anda.",
-  "dashboard_title": "Dashboard - Mandarin Academy",
-  "dashboard_description": "Dashboard pembelajaran peribadi dan pelacakan kemajuan."
+  "title": "Belajar Mandarin Online | Kursus HSK 1–9 | Mandarin Academy",
+  "description": "Belajar bahasa Mandarin dengan kursus HSK 1–9, latihan karakter, pelafalan dan menyimak, ujian simulasi, serta tutor AI.",
+  "about_title": "Tentang Mandarin Academy | Belajar Mandarin",
+  "about_description": "Platform belajar Mandarin terstruktur untuk persiapan HSK, karakter Tionghoa, pelafalan, menyimak, dan latihan ujian.",
+  "courses_title": "Kursus Bahasa Mandarin | HSK 1–9 | Mandarin Academy",
+  "courses_description": "Jelajahi kursus Mandarin untuk HSK 1–9 dengan pelajaran terpandu, kosakata, tata bahasa, dan latihan.",
+  "dashboard_title": "Dasbor Belajar | Mandarin Academy",
+  "dashboard_description": "Lihat kursus Mandarin, konsistensi belajar, kesiapan HSK, dan perkembangan Anda.",
+  "login_title": "Masuk | Mandarin Academy",
+  "login_description": "Masuk untuk melanjutkan pelajaran Mandarin, melihat perkembangan, dan berlatih untuk ujian HSK.",
+  "register_title": "Buat Akun Gratis | Mandarin Academy",
+  "register_description": "Buat akun gratis untuk mulai belajar Mandarin dengan pelajaran terpandu, latihan kosakata, dan persiapan HSK."
 }

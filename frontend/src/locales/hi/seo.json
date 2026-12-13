@@ -1,10 +1,14 @@
 {
-  "title": "Mandarin Academy — हिंदी",
-  "description": "व्यावहारिक पाठ्यक्रम और इंटरैक्टिव प्रोजेक्ट्स के माध्यम से कृत्रिम बुद्धिमत्ता सीखें।",
-  "about_title": "Mandarin Academy के बारे में",
-  "about_description": "पाठ्यक्रम-प्रथम मंदारिन पारिस्थितिकी तंत्र।",
-  "courses_title": "कोर्सेस - Mandarin Academy",
-  "courses_description": "आपकी मंदारिन सीखने की यात्रा के लिए सही कोर्स खोजें।",
-  "dashboard_title": "डैशबोर्ड - Mandarin Academy",
-  "dashboard_description": "व्यक्तिगत सीखने का डैशबोर्ड और प्रगति ट्रैकिंग।"
+  "title": "ऑनलाइन मंदारिन सीखें | HSK 1–9 पाठ्यक्रम | Mandarin Academy",
+  "description": "HSK 1–9 के व्यवस्थित पाठ्यक्रमों, अक्षर अभ्यास, उच्चारण और सुनने के अभ्यास, मॉक परीक्षाओं और AI ट्यूटर के साथ मंदारिन सीखें।",
+  "about_title": "Mandarin Academy के बारे में | मंदारिन सीखें",
+  "about_description": "HSK की तैयारी और चीनी अक्षर, उच्चारण, सुनने व परीक्षा अभ्यास के लिए एक व्यवस्थित मंदारिन सीखने का मंच।",
+  "courses_title": "मंदारिन पाठ्यक्रम | HSK 1–9 | Mandarin Academy",
+  "courses_description": "HSK 1–9 के लिए पाठ्यक्रम देखें। निर्देशित पाठों के साथ शब्दावली, व्याकरण और अभ्यास सीखें।",
+  "dashboard_title": "सीखने का डैशबोर्ड | Mandarin Academy",
+  "dashboard_description": "अपने मंदारिन पाठ्यक्रम, अध्ययन क्रम, HSK तैयारी और सीखने की प्रगति देखें।",
+  "login_title": "साइन इन करें | Mandarin Academy",
+  "login_description": "मंदारिन पाठ जारी रखने, प्रगति देखने और HSK परीक्षाओं का अभ्यास करने के लिए साइन इन करें।",
+  "register_title": "निःशुल्क खाता बनाएँ | Mandarin Academy",
+  "register_description": "निर्देशित पाठों, शब्दावली अभ्यास और HSK तैयारी के साथ मंदारिन सीखना शुरू करने के लिए निःशुल्क खाता बनाएँ।"
 }
